@@ -38,8 +38,6 @@ function roughen(el, opt) {
   svg.setAttribute('class', 'rb'); svg.setAttribute('width', w + 8); svg.setAttribute('height', h + 8); svg.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(NS, 'path'); p.setAttribute('d', roughPath(w, h, o.r, +seed, o.amp));
   p.setAttribute('fill', o.fill); p.setAttribute('stroke', o.stroke); p.setAttribute('stroke-width', o.sw); p.setAttribute('stroke-linejoin', 'round');
-  // a second, thinner pass slightly off the first: the line of a hand that went round twice
-  const p2 = document.createElementNS(NS, 'path'); p2.setAttribute('d', roughPath(w, h, o.r, +seed + 7, o.amp * 1.3));
-  p2.setAttribute('fill', 'none'); p2.setAttribute('stroke', o.stroke); p2.setAttribute('stroke-width', o.sw * 0.45); p2.setAttribute('stroke-opacity', '0.8');
-  svg.append(p, p2); el.prepend(svg);
+  // one shaky outline, like Yuval's buttons
+  svg.append(p); el.prepend(svg);
 }

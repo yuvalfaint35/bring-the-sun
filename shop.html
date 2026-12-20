@@ -36,7 +36,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .card .name{font-size:16px;line-height:1.05;min-height:17px}
 .card .amt{font-size:24px;line-height:1}
 .card .buy{margin-top:6px;width:100%;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:4px}
-.bagmini{width:18px;height:18px;flex:none;filter:brightness(1.35) contrast(.9)}
+.bagmini{width:20px;height:20px;flex:none}
 .badge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:6px 6px 0;isolation:isolate;text-align:center;
   font-size:17px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .badge.on{opacity:1;transform:scale(1)}
@@ -94,8 +94,9 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 <div id="stage"><div id="phone">
 
   <!-- river, dimmed like the map's lower reaches -->
-  <img src="assets/river_strip3.jpg" alt="" style="position:absolute;left:0;top:-520px;width:390px;height:2000px;filter:brightness(.6) saturate(.8)">
-  <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,7,.92) 0%,rgba(5,7,7,.55) 22%,rgba(5,7,7,.35) 60%,rgba(5,7,7,.95) 88%,#050707 100%)"></div>
+  <img src="assets/river_strip3.jpg" alt="" style="position:absolute;left:0;top:-667px;width:390px;height:2000px;filter:brightness(.72) saturate(.8)">
+  <!-- same dark stone ground as the victory screen -->
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(15,15,15,.74)"></div>
 
   <!-- HUD: identical to the map -->
   <div style="position:absolute;left:0;right:0;top:0;height:140px">
@@ -166,11 +167,11 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 <script src="button-outline.js"></script>
 <script>
 {
-const BAG = 'assets/A_nav_shop.png';
+const BAG = 'assets/coin_1.png';
 const COIN_PACKS = [
-  { id: 'c1', amt: 500, price: '$1.99', bags: 1 },
-  { id: 'c2', amt: 1200, price: '$4.99', bags: 2 },
-  { id: 'c3', amt: 2500, price: '$9.99', bags: 3 }
+  { id: 'c1', amt: 500, price: '$1.99', bags: 1, img: 'assets/coin_1.png' },
+  { id: 'c2', amt: 1200, price: '$4.99', bags: 2, img: 'assets/coin_stack.png' },
+  { id: 'c3', amt: 2500, price: '$9.99', bags: 3, img: 'assets/coin_bag.png' }
 ];
 // Yuval's booster stones; locked boosters use the grey stone
 const BOOSTERS = [
@@ -193,7 +194,7 @@ const bagsHtml = (n) => {
   return pos.map(([x, y, s]) => '<img src="' + BAG + '" alt="" style="left:' + (31 - s / 2 + x) + 'px;top:' + (31 - s / 2 + y) + 'px;width:' + s + 'px;height:' + s + 'px">').join('');
 };
 $('coinPacks').innerHTML = COIN_PACKS.map((p) =>
-  '<div class="card parch" id="card-' + p.id + '"><span class="icon">' + bagsHtml(p.bags) + '</span>' +
+  '<div class="card parch" id="card-' + p.id + '"><span class="icon"><img src="' + p.img + '" alt=""></span>' +
   '<span class="amt">' + p.amt.toLocaleString('en-US') + '</span>' +
   '<button class="dark buy" data-buy="' + p.id + '">' + p.price + '</button></div>').join('');
 
@@ -261,7 +262,7 @@ let pending = null;
 function ask(id) {
   const p = COIN_PACKS.find((x) => x.id === id), b = BOOSTERS.find((x) => x.id === id);
   if (id === 'starter') { $('dlgImg').src = 'assets/chest_coins.png'; $('dlgTitle').textContent = 'STARTER PACK'; $('dlgText').textContent = '1,000 coins + 3 of each booster for $4.99'; }
-  else if (p) { $('dlgImg').src = BAG; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Buy for ' + p.price + '?'; }
+  else if (p) { $('dlgImg').src = p.img; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Buy for ' + p.price + '?'; }
   else { $('dlgImg').src = b.img; $('dlgTitle').textContent = b.name; $('dlgText').textContent = 'Buy 1 ' + b.name.toLowerCase() + ' for ' + b.cost + ' coins?'; }
   pending = id; $('modal').classList.add('on'); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
 }
