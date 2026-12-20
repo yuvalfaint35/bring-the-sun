@@ -253,4 +253,11 @@ comp.props.level = 8; addEventListener('resize', fit); fit(); render();
   });
 })();
 </script>
+<script>
+// SHOP stone opens the shop
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#phone nav button'); if (!b) return;
+  if (/SHOP/.test(b.textContent)) location.href = 'shop.html';
+});
+</script>
 </body></html>

@@ -11,7 +11,7 @@ A Norse match-3 game prototype: a river level map and a victory sequence where a
 | `index.html` | כל הזרימה: מפה ← PLAY ← ניצחון ← חצים ← BACK TO MAP |
 | `level-map.html` | מפת השלבים לבד (חיצים במקלדת משנים שלב) |
 | `victory-animation.html` | אנימציית הניצחון והחצים לבד, עם TAP TO PLAY |
-| `shop.html` | החנות: Starter Pack, חבילות מטבעות ובוסטרים, עם חלון אישור ואנימציית קנייה |
+| `shop.html` | החנות: Starter Pack, חבילות מטבעות ובוסטרים (פטיש, חנית, שרשרת + 3 נעולים), עם חלון אישור ואנימציית קנייה. כפתור SHOP במפה מוביל אליה |
 | `victory-embed.html` | גרסת האנימציה ש-`index.html` טוען בתוכו (לא פותחים אותה ישירות) |
 | `assets/` | כל התמונות והפונטים (מגנים, שמש וחלקיה, כפתורי ניווט, רקע הנהר, מסך הניצחון, פונט Norse) |
 

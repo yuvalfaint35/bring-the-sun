@@ -169,11 +169,11 @@ const COIN_PACKS = [
   { id: 'c2', amt: 1200, price: '$4.99', bags: 2 },
   { id: 'c3', amt: 2500, price: '$9.99', bags: 3 }
 ];
-// booster art is coming — sand stones stand in for now; locked boosters use the grey stone
+// Yuval's booster stones; locked boosters use the grey stone
 const BOOSTERS = [
-  { id: 'hammer', name: 'HAMMER', cost: 150, img: 'assets/stone-sand.png' },
-  { id: 'swap', name: 'SWAP', cost: 200, img: 'assets/stone-sand.png' },
-  { id: 'sunray', name: 'SUN RAY', cost: 300, img: 'assets/stone_yellow.png' },
+  { id: 'hammer', name: 'HAMMER', cost: 150, img: 'assets/booster_hammer.png' },
+  { id: 'spear', name: 'SPEAR', cost: 200, img: 'assets/booster_spear.png' },
+  { id: 'chain', name: 'CHAIN', cost: 300, img: 'assets/booster_chain.png' },
   { id: 'l1', name: 'LOCKED', locked: 10, img: 'assets/stone-grey.png' },
   { id: 'l2', name: 'LOCKED', locked: 13, img: 'assets/stone-grey.png' },
   { id: 'l3', name: 'LOCKED', locked: 16, img: 'assets/stone-grey.png' }
@@ -267,7 +267,7 @@ function doBuy(id) {
   if (id === 'starter') {
     playChord();
     flyBags(card, $('coins'), 8, () => countTo(coins + 1000, 900));
-    setTimeout(() => ['hammer', 'swap', 'sunray'].forEach((k, i) => setTimeout(() => { bumpBadge(k, 3); sparks(...center($('card-' + k)), 8); playCoin(i); }, i * 160)), 900);
+    setTimeout(() => ['hammer', 'spear', 'chain'].forEach((k, i) => setTimeout(() => { bumpBadge(k, 3); sparks(...center($('card-' + k)), 8); playCoin(i); }, i * 160)), 900);
     toast('STARTER PACK ADDED');
   } else if (p) {
     playChord();
