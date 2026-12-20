@@ -20,45 +20,14 @@ function currentLevel(){
   return Math.min(levels.length,progress.scores.length+1);
 }
 
-async function mapIntro(){
-  const sc=phone.querySelector('.map-scroll');
-  const river=sc.firstElementChild;
-  const shields=Array.from(phone.querySelectorAll('[data-level]')).slice(0,currentLevel());
-  const end=sc.scrollTop;
-  const start=sc.scrollHeight-sc.clientHeight;
-  const step=Math.min(90,1200/Math.max(1,shields.length-1));
-  const duration=step*(shields.length-1)+270;
-  stage.inert=true;
-  stage.classList.add('arriving');
-  // Keep the HUD still. Sweep the river up to the current shield (arrows are already in place, no shooting).
-  const position=top=>'translateY('+(end-top)+'px)';
-  const path=[{transform:position(start)}];
-  shields.forEach((shield,i)=>{
-    const impact=110+i*step;
-    const center=shield.parentElement.offsetTop+shield.parentElement.offsetHeight/2;
-    const top=Math.min(start,Math.max(end,center-sc.clientHeight*.49));
-    path.push({offset:impact/duration,transform:position(top)});
-  });
-  path.push({transform:'translateY(0)'});
-  const target=shields.at(-1);
-  target.animate([{scale:1},{scale:1.15},{scale:1}],
-    {duration:180,delay:duration-160,easing:'ease-out'});
-  const sweep=river.animate(path,{duration});
-  try {await sweep.finished}
-  finally {
-    stage.classList.remove('arriving');
-    stage.inert=false;
-  }
-}
-
 async function showMap(achievement){
   stage.inert=false;
   comp.props.level=currentLevel();
   comp._scrolledFor=null;
   fit();
   render();
+  // The map opens straight on the current level; no intro sweep.
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  await mapIntro();
   if(!achievement?.fresh) return;
   const shield=phone.querySelector('[data-level="'+achievement.level+'"]');
   // A sun shard flies from the shield into the stone in the HUD
