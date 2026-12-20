@@ -100,15 +100,15 @@ async function showMap(achievement){
 // Tapping a level opens the level popup first; its PLAY starts the round
 function askToPlay(level){
   if(active || stage.inert || level!==currentLevel()) return;
-  openLevelPopup(level,()=>playLevel(level));
+  openLevelPopup(level,(boosters)=>playLevel(level,boosters));
 }
-function playLevel(level){
+function playLevel(level,boosters=[]){
   if(active || stage.inert || level!==currentLevel()) return;
   if(progress.lives===0){progress.lives=4;save()}
   const frame=document.createElement('iframe');
   frame.title='Level '+level;
   frame.id='round';
-  frame.src='board.html?level='+level+'&lives='+progress.lives;
+  frame.src='board.html?level='+level+'&lives='+progress.lives+'&boosters='+boosters.join(',');
   active={frame,level};
   stage.inert=true;
   document.body.append(frame);

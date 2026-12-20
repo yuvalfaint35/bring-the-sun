@@ -197,3 +197,7 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 
 #hud.dealing .goal {visibility:hidden}
 .goal-icon {transform-origin:center}
+
+/* boosters chosen before the level cover the grey ones printed in the artwork */
+.picked-booster {position:absolute;top:780px;width:58px;height:58px;background:center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 3px 2px #0008)}
+.picked-booster span {position:absolute;right:-4px;top:-4px;width:24px;height:24px;line-height:24px;text-align:center;background:#0e0c0d;border:1px solid white;border-radius:45%;font:17px/24px Norse;color:white}

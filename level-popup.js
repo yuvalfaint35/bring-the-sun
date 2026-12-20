@@ -7,7 +7,6 @@
     { id: 'spear', name: 'SPEAR', img: 'assets/booster_spear.png' },
     { id: 'chain', name: 'CHAIN', img: 'assets/booster_chain.png' }
   ];
-  const owned = { hammer: 3, spear: 1, chain: 0 };
   const picked = new Set(['hammer']);
 
   const css = document.createElement('style');
@@ -72,6 +71,8 @@
     const phone = document.getElementById('phone');
     if (!phone || phone.querySelector('#lvPop')) return;
     const cfg = levels[level - 1];
+    const owned = BoosterStore.get();
+    for (const id of [...picked]) if (!owned[id]) picked.delete(id);
     const rune = RUNES[cfg.rune];
     const pop = el(`
 <div id="lvPop" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
@@ -135,7 +136,9 @@
         k.animate([{ transform: 'translate(0,0) scale(1.3)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d * 1.6}px,${Math.sin(a) * d}px) scale(.2) rotate(180deg)`, opacity: 0 }],
           { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
       }
-      setTimeout(() => { pop.remove(); onPlay([...picked].filter((id) => owned[id])); }, 420);
+      const chosen = [...picked].filter((id) => owned[id]);
+      chosen.forEach((id) => owned[id]--); BoosterStore.set(owned);   // chosen boosters go into the round
+      setTimeout(() => { pop.remove(); onPlay(chosen); }, 420);
     };
   };
 })();

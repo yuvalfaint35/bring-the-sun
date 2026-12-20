@@ -153,6 +153,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   <div id="toast" role="status"></div>
 </div></div>
 
+<script src="boosters-store.js"></script>
 <script src="button-outline.js"></script>
 <script src="tabbar.js"></script>
 <script>
@@ -174,7 +175,7 @@ const BOOSTERS = [
 ];
 const $ = (id) => document.getElementById(id);
 const phone = $('phone');
-let coins = 1250; const owned = {};
+let coins = 1250; const owned = BoosterStore.get();   // same counts as the level popup and the game
 
 
 const bagsHtml = (n) => {
@@ -194,6 +195,9 @@ $('boosters').innerHTML = BOOSTERS.map((b) =>
     ? '<button class="dark buy" disabled aria-label="Locked until level ' + b.locked + '">LEVEL ' + b.locked + '</button>'
     : '<button class="dark buy" data-buy="' + b.id + '"><img class="bagmini" src="' + BAG + '" alt="">' + b.cost + '</button>') +
   (b.locked ? '' : '<span class="badge" id="badge-' + b.id + '">0</span>') + '</div>').join('');
+
+// show the boosters you already have
+['hammer', 'spear', 'chain'].forEach((id) => { if (owned[id] > 0) { $('badge-' + id).textContent = owned[id]; $('badge-' + id).classList.add('on'); $('icon-' + id).classList.remove('zero'); } });
 
 function roughAll() {
   document.querySelectorAll('.dark').forEach((b) => roughen(b, b.disabled ? { fill: '#2a2f2f', stroke: '#8a8f8f' } : {}));
@@ -256,7 +260,7 @@ function ask(id) {
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
 function bumpBadge(id, add) {
-  owned[id] = (owned[id] || 0) + add; const el = $('badge-' + id); el.textContent = owned[id]; el.classList.add('on'); roughen(el, { r: 15, amp: 1.2, sw: 2.4 }); again(el, 'bump'); $('icon-' + id).classList.toggle('zero', owned[id] === 0);
+  owned[id] = (owned[id] || 0) + add; BoosterStore.set(owned); const el = $('badge-' + id); el.textContent = owned[id]; el.classList.add('on'); roughen(el, { r: 15, amp: 1.2, sw: 2.4 }); again(el, 'bump'); $('icon-' + id).classList.toggle('zero', owned[id] === 0);
 }
 function doBuy(id) {
   const card = id === 'starter' ? $('starter') : $('card-' + id);

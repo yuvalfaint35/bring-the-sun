@@ -515,7 +515,21 @@ async function ensurePlayable(){
   resetHint();
 }
 const hammer=document.getElementById('hammer');
-let charges=3, armed=false;
+// Boosters chosen in the level popup (?boosters=hammer,spear): one of each goes into the round.
+// Opened without the popup, the board keeps its 3 hammers.
+const chosen=params.has('boosters')?params.get('boosters').split(',').filter(Boolean):null;
+const startCharges=chosen?(chosen.includes('hammer')?1:0):3;
+for(const [id,left] of [['spear',190],['chain',261]]){
+  if(!chosen?.includes(id)) continue;
+  const slot=document.createElement('div');
+  slot.className='picked-booster';
+  slot.style.left=left+'px';
+  slot.style.backgroundImage='url(assets/booster_'+id+'.png)';
+  slot.setAttribute('aria-label',id+', 1');
+  slot.innerHTML='<span>1</span>';
+  document.getElementById('playfield').append(slot);
+}
+let charges=startCharges, armed=false;
 const mallet=document.createElement('div');
 mallet.className='flying-hammer';
 mallet.setAttribute('aria-hidden','true');
@@ -686,7 +700,7 @@ function startRound(preview=false){
   moves=0;
   jobs=0;
   runes=collected=0;
-  charges=3;
+  charges=startCharges;
   setHammer(false);
   busy=true;
   ended=false;
