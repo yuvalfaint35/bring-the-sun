@@ -26,9 +26,9 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .dark:active{transform:translateY(2px) scale(.97)}
 .small{font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
-.label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:20px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:27px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 
-#scroll{position:absolute;left:0;right:0;top:144px;bottom:84px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 24px;scrollbar-width:none}
+#scroll{position:absolute;left:0;right:0;top:144px;bottom:70px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 24px;scrollbar-width:none}
 #scroll::-webkit-scrollbar{display:none}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -83,9 +83,9 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 <div id="stage"><div id="phone">
 
   <!-- river, dimmed like the map's lower reaches -->
-  <img src="assets/river_strip3.jpg" alt="" style="position:absolute;left:0;top:-667px;width:390px;height:2000px;filter:brightness(.72) saturate(.8)">
-  <!-- same dark stone ground as the victory screen -->
-  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(15,15,15,.74)"></div>
+  <img src="assets/river_bg2.jpg" alt="" style="position:absolute;left:0;top:-1150px;width:390px;height:3494px">
+  <!-- Yuval's river, dimmed so the cards read -->
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,12,10,.5)"></div>
 
   <!-- HUD: identical to the map -->
   <div style="position:absolute;left:0;right:0;top:0;height:140px">
@@ -111,12 +111,12 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
     <!-- Starter pack -->
     <div id="starter" class="parch" style="position:relative;height:190px;margin-top:4px;overflow:visible">
       <img id="chest" src="assets/chest_coins.png" alt="A Viking chest full of gold coins with a sun shard on top" style="position:absolute;left:-8px;top:-14px;width:150px;height:166px;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.3));animation:chestBob 3.2s ease-in-out infinite">
-      <div style="position:absolute;left:138px;right:4px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="position:absolute;left:156px;right:4px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center">
         <div>
           <div style="font-size:28px;line-height:1">STARTER PACK</div>
           <div class="small" style="margin-top:6px">1,000 coins + 3 of each booster</div>
         </div>
-        <button class="dark" data-buy="starter" style="align-self:flex-end;width:132px;height:62px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-right:6px">
+        <button class="dark" data-buy="starter" style="width:132px;height:62px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
           <span>BUY</span><span style="font-size:18px;font-weight:700">$4.99</span>
         </button>
       </div>
