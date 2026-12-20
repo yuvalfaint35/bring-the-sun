@@ -18,7 +18,9 @@ button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;
 button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
 /* parchment card: Yuval's victory board as a 9-slice */
-.parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;color:#2E4744}
+/* parchment card: Yuval's victory board drawn as a 9-slice on a canvas (overlapping slices, so no seams) */
+.parch{position:relative;isolation:isolate;border:16px solid transparent;color:#2E4744}
+.parch>canvas.pbg{position:absolute;left:-16px;top:-16px;z-index:-1;pointer-events:none}
 /* dark button with white border — as NEXT LEVEL */
 .dark{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;font-weight:700;line-height:1;transition:transform .12s}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
@@ -206,6 +208,24 @@ $('boosters').innerHTML = BOOSTERS.map((b) =>
     : '<button class="dark buy" data-buy="' + b.id + '"><img class="bagmini" src="' + BAG + '" alt="">' + b.cost + '</button>') +
   (b.locked ? '' : '<span class="badge" id="badge-' + b.id + '">0</span>') + '</div>').join('');
 
+const PARCH = new Image(); PARCH.src = 'assets/parchment_blank.png';
+function paintParch(el) {
+  if (!PARCH.complete || !PARCH.naturalWidth) return;
+  el.querySelector(':scope > canvas.pbg')?.remove();
+  const w = el.offsetWidth, h = el.offsetHeight, dpr = Math.max(2, window.devicePixelRatio || 1);
+  const c = document.createElement('canvas'); c.className = 'pbg'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  const g = c.getContext('2d'), S = 46, D = 16 * dpr, sw = PARCH.naturalWidth, sh = PARCH.naturalHeight, W = c.width, H = c.height, o = 1;
+  const sx = [0, S, sw - S, sw], sy = [0, S, sh - S, sh], dx = [0, D, W - D, W], dy = [0, D, H - D, H];
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) {
+    // centre and edges get drawn a pixel larger so neighbouring slices overlap
+    const x0 = dx[q] - (q ? o : 0), y0 = dy[r] - (r ? o : 0), x1 = dx[q + 1] + (q < 2 ? o : 0), y1 = dy[r + 1] + (r < 2 ? o : 0);
+    g.drawImage(PARCH, sx[q], sy[r], sx[q + 1] - sx[q], sy[r + 1] - sy[r], x0, y0, x1 - x0, y1 - y0);
+  }
+  el.prepend(c);
+}
+function paintAllParch() { document.querySelectorAll('.parch').forEach(paintParch); }
+PARCH.onload = paintAllParch;
 function roughAll() {
   document.querySelectorAll('.dark').forEach((b) => roughen(b, b.disabled ? { fill: '#2a2f2f', stroke: '#8a8f8f' } : {}));
   roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' });
@@ -263,7 +283,7 @@ function ask(id) {
   if (id === 'starter') { $('dlgImg').src = 'assets/chest_coins.png'; $('dlgTitle').textContent = 'STARTER PACK'; $('dlgText').textContent = '1,000 coins + 3 of each booster for $4.99'; }
   else if (p) { $('dlgImg').src = BAG; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Buy for ' + p.price + '?'; }
   else { $('dlgImg').src = b.img; $('dlgTitle').textContent = b.name; $('dlgText').textContent = 'Buy 1 ' + b.name.toLowerCase() + ' for ' + b.cost + ' coins?'; }
-  pending = id; $('modal').classList.add('on'); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
+  pending = id; $('modal').classList.add('on'); paintParch($('dlg')); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
 function bumpBadge(id, add) {
@@ -302,7 +322,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDlg(); });
 
 function fit() { phone.style.transform = 'scale(' + Math.min(innerHeight / 880, innerWidth / 430) + ')'; }
 addEventListener('resize', fit); fit();
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(roughAll);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { roughAll(); paintAllParch(); });
 }
 </script>
 </body>
