@@ -106,7 +106,6 @@
 
     // Yuval's shaky line on everything that is a frame or a button
     pop.querySelectorAll('.stat').forEach((s) => roughen(s, { fill: 'rgba(255,255,255,.12)', stroke: '#2E4744', sw: 2.4, r: 12 }));
-    pop.querySelectorAll('.ring').forEach((r) => roughen(r, { fill: 'rgba(46,71,68,.12)', stroke: '#2E4744', sw: 2.6, r: 34, amp: 1.2 }));
     pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 13, amp: 1, sw: 2.2 }));
     roughen(pop.querySelector('.play'), { r: 14, sw: 3, amp: 1.6 });
 
@@ -129,6 +128,5 @@
       }
       setTimeout(() => { pop.remove(); onPlay([...picked].filter((id) => owned[id])); }, 420);
     };
-    play.focus();
   };
 })();
