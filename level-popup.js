@@ -22,7 +22,9 @@
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:0 0 8px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-#lvPop .x{position:absolute;right:-2px;top:-4px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+#lvPop .x{position:absolute;right:-4px;top:-4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+#lvPop .x .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+#lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
 #lvPop .target{position:relative;height:84px;display:flex;align-items:center;justify-content:center;gap:34px;border-radius:12px;
@@ -74,7 +76,7 @@
     const pop = el(`
 <div id="lvPop" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="panel">
-    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#2E4744" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
     <h2 id="lvTitle">LEVEL ${level}</h2>
     <div class="lbl">TARGET</div>
     <div class="target">
@@ -114,6 +116,7 @@
     pop.querySelectorAll('.stat').forEach((s) => roughen(s, { fill: 'rgba(255,255,255,.12)', stroke: '#2E4744', sw: 2.4, r: 12 }));
     pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 13, amp: 1, sw: 2.2 }));
     roughen(pop.querySelector('.play'), { r: 14, sw: 3, amp: 1.6 });
+    roughen(pop.querySelector('.x'), { r: 20, sw: 2.6, amp: 1.2 });
 
     const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 200); };
     pop.querySelector('.x').onclick = close;

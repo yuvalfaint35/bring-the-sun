@@ -12,8 +12,8 @@ body{margin:0}
 .map-scroll::-webkit-scrollbar{display:none}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 @keyframes ripple{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.12);opacity:.3}}
-.float{animation:bob 3.2s ease-in-out infinite}
-.ripple{animation:ripple 3.2s ease-in-out infinite}
+/* shields sit still on the water (Yuval) */
+.float,.ripple{animation:none}
 @media (prefers-reduced-motion: reduce){.float,.ripple{animation:none}}
 
 html,body{height:100%;background:#0b0d0d;overflow:hidden}
