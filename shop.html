@@ -21,8 +21,9 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;
   filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 8px 14px rgba(0,0,0,.35));color:#2E4744}
 /* dark button with white border — as NEXT LEVEL */
-.dark{background:#172221;border:2.5px solid #fff;border-radius:12px;color:#fff;font-weight:700;line-height:1;
-  box-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .12s}
+.dark{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;font-weight:700;line-height:1;transition:transform .12s}
+/* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
+.rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .dark:active{transform:translateY(2px) scale(.97)}
 .label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:18px 4px 8px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 
@@ -31,17 +32,17 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 0 0}
-.card .icon{position:relative;width:62px;height:62px;margin:2px 0 4px}
+.card .icon{position:relative;width:66px;height:66px;margin:2px 0 4px}
 .card .icon img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 .card .name{font-size:16px;line-height:1.05;min-height:17px}
 .card .amt{font-size:24px;line-height:1}
 .card .buy{margin-top:6px;width:100%;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:4px}
 .bagmini{width:18px;height:18px;flex:none;filter:brightness(1.35) contrast(.9)}
-.badge{position:absolute;top:-4px;right:-6px;min-width:24px;height:24px;padding:3px 5px 0;border-radius:12px;background:#172221;border:2px solid #fff;
-  font-size:14px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.badge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:6px 6px 0;isolation:isolate;text-align:center;
+  font-size:17px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .badge.on{opacity:1;transform:scale(1)}
 .locked{filter:grayscale(1) brightness(.62)}
-.locked .buy{background:#2a2f2f;border-color:#8a8f8f;color:#b7bcbc;cursor:default;font-size:13px}
+.locked .buy{color:#b7bcbc;cursor:default;font-size:13px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
 
 /* nav — same as the map, SHOP is the current tab */
@@ -66,7 +67,7 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 #dlg p{margin:0 0 14px;font-size:16px;line-height:1.2;font-weight:400;color:#3b4f4c}
 #dlg .row{display:flex;gap:10px}
 #dlg .row button{flex:1;height:46px;font-size:19px}
-#dlg .cancel{background:transparent;border:2.5px solid #2E4744;border-radius:12px;color:#2E4744}
+#dlg .cancel{position:relative;isolation:isolate;color:#2E4744}
 
 #toast{position:absolute;left:50%;top:138px;transform:translate(-50%,-10px);background:#172221;border:2px solid #fff;border-radius:14px;
   padding:9px 16px 6px;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;z-index:30;pointer-events:none}
@@ -80,7 +81,7 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @keyframes glowCard{0%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 0 rgba(250,196,60,0))}35%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(250,196,60,1))}100%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 0 rgba(250,196,60,0))}}
 @keyframes chestBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
-@keyframes shine{0%{transform:translateX(-80px) skewX(-18deg)}60%,100%{transform:translateX(260px) skewX(-18deg)}}
+@keyframes shine{0%{transform:translateX(-30px) skewX(-18deg);opacity:0}10%{opacity:1}55%{transform:translateX(130px) skewX(-18deg);opacity:1}60%,100%{transform:translateX(130px) skewX(-18deg);opacity:0}}
 .bump{animation:bump .35s ease-out}
 .shake{animation:shake .4s ease-out}
 .glow{animation:glowCard .9s ease-out}
@@ -123,9 +124,8 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
           <div style="font-size:28px;line-height:1">STARTER PACK</div>
           <div style="font-size:15px;line-height:1.2;font-weight:400;margin-top:6px;color:#3b4f4c">1,000 coins + 3 of each booster</div>
         </div>
-        <button class="dark" data-buy="starter" style="position:relative;overflow:hidden;height:46px;font-size:21px">
-          BUY · $4.99
-          <span class="shinebar" aria-hidden="true" style="position:absolute;top:-6px;left:0;width:34px;height:60px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,190,.45),rgba(255,255,255,0));animation:shine 3.4s 1s ease-in-out infinite"></span>
+        <button class="dark" data-buy="starter" style="align-self:flex-end;width:132px;height:62px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-right:6px">
+          <span>BUY</span><span style="font-size:18px;font-weight:400">$4.99</span>
         </button>
       </div>
     </div>
@@ -203,6 +203,57 @@ $('boosters').innerHTML = BOOSTERS.map((b) =>
     : '<button class="dark buy" data-buy="' + b.id + '"><img class="bagmini" src="' + BAG + '" alt="">' + b.cost + '</button>') +
   (b.locked ? '' : '<span class="badge" id="badge-' + b.id + '">0</span>') + '</div>').join('');
 
+// ---- Yuval's hand-drawn line: a shaky rounded outline for buttons and count badges
+function roughPath(w, h, r, seed, amp) {
+  let x = seed * 9301 + 49297; const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28], fr = [0.09 + rnd() * 0.05, 0.23 + rnd() * 0.08, 0.6 + rnd() * 0.2];
+  r = Math.min(r, w / 2, h / 2);
+  const sw = w - 2 * r, sh = h - 2 * r, arc = Math.PI * r / 2, L = 2 * sw + 2 * sh + 4 * arc;
+  const at = (t) => { // point + outward normal along the rounded rect, starting top-left after the corner
+    const segs = [[sw, 'T'], [arc, 'TR'], [sh, 'R'], [arc, 'BR'], [sw, 'B'], [arc, 'BL'], [sh, 'L'], [arc, 'TL']];
+    for (const [len, k] of segs) {
+      if (t <= len || k === 'TL') {
+        const a = len ? t / len : 0;
+        if (k === 'T') return [r + a * sw, 0, 0, -1];
+        if (k === 'R') return [w, r + a * sh, 1, 0];
+        if (k === 'B') return [w - r - a * sw, h, 0, 1];
+        if (k === 'L') return [0, h - r - a * sh, -1, 0];
+        const c = { TR: [w - r, r, -Math.PI / 2], BR: [w - r, h - r, 0], BL: [r, h - r, Math.PI / 2], TL: [r, r, Math.PI] }[k];
+        const ang = c[2] + a * Math.PI / 2, nx = Math.cos(ang), ny = Math.sin(ang);
+        return [c[0] + nx * r, c[1] + ny * r, nx, ny];
+      }
+      t -= len;
+    }
+  };
+  const n = Math.max(24, Math.round(L / 3.5)); let d = '';
+  for (let i = 0; i <= n; i++) {
+    const t = (i % n) / n * L, [px, py, nx, ny] = at(t);
+    const o = amp * (0.55 * Math.sin(t * fr[0] + ph[0]) + 0.3 * Math.sin(t * fr[1] + ph[1]) + 0.15 * Math.sin(t * fr[2] + ph[2]));
+    d += (i ? 'L' : 'M') + (px + nx * o + 4).toFixed(1) + ' ' + (py + ny * o + 4).toFixed(1);
+  }
+  return d + 'Z';
+}
+let roughSeed = 1;
+function roughen(el, opt) {
+  const o = Object.assign({ fill: '#121a19', stroke: '#fff', sw: 2.6, r: 12, amp: 1.4 }, opt || {});
+  el.querySelector(':scope > .rb')?.remove();
+  const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+  const seed = el.dataset.seed || (el.dataset.seed = roughSeed++);
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'rb'); svg.setAttribute('width', w + 8); svg.setAttribute('height', h + 8); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', roughPath(w, h, o.r, +seed, o.amp));
+  p.setAttribute('fill', o.fill); p.setAttribute('stroke', o.stroke); p.setAttribute('stroke-width', o.sw); p.setAttribute('stroke-linejoin', 'round');
+  // a second, thinner pass slightly off the first: the line of a hand that went round twice
+  const p2 = document.createElementNS(NS, 'path'); p2.setAttribute('d', roughPath(w, h, o.r, +seed + 7, o.amp * 1.3));
+  p2.setAttribute('fill', 'none'); p2.setAttribute('stroke', o.stroke); p2.setAttribute('stroke-width', o.sw * 0.45); p2.setAttribute('stroke-opacity', '0.8');
+  svg.append(p, p2); el.prepend(svg);
+}
+function roughAll() {
+  document.querySelectorAll('.dark').forEach((b) => roughen(b, b.disabled ? { fill: '#2a2f2f', stroke: '#8a8f8f' } : {}));
+  roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' });
+  document.querySelectorAll('.badge.on').forEach((b) => roughen(b, { r: 15, amp: 1.2, sw: 2.4 }));
+}
+
 // ---- sound (WebAudio, starts on first tap)
 let ctx = null;
 const audio = () => { try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch (e) { return null; } };
@@ -254,11 +305,11 @@ function ask(id) {
   if (id === 'starter') { $('dlgImg').src = 'assets/chest_coins.png'; $('dlgTitle').textContent = 'STARTER PACK'; $('dlgText').textContent = '1,000 coins + 3 of each booster for $4.99'; }
   else if (p) { $('dlgImg').src = BAG; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Buy for ' + p.price + '?'; }
   else { $('dlgImg').src = b.img; $('dlgTitle').textContent = b.name; $('dlgText').textContent = 'Buy 1 ' + b.name.toLowerCase() + ' for ' + b.cost + ' coins?'; }
-  pending = id; $('modal').classList.add('on'); $('dlgYes').focus();
+  pending = id; $('modal').classList.add('on'); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
 function bumpBadge(id, add) {
-  owned[id] = (owned[id] || 0) + add; const el = $('badge-' + id); el.textContent = 'x' + owned[id]; el.classList.add('on'); again(el, 'bump');
+  owned[id] = (owned[id] || 0) + add; const el = $('badge-' + id); el.textContent = owned[id]; el.classList.add('on'); roughen(el, { r: 15, amp: 1.2, sw: 2.4 }); again(el, 'bump');
 }
 function doBuy(id) {
   const card = id === 'starter' ? $('starter') : $('card-' + id);
@@ -293,6 +344,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDlg(); });
 
 function fit() { phone.style.transform = 'scale(' + Math.min(innerHeight / 880, innerWidth / 430) + ')'; }
 addEventListener('resize', fit); fit();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(roughAll);
 }
 </script>
 </body>
