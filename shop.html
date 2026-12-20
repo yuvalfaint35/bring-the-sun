@@ -303,7 +303,7 @@ addEventListener('resize', fit); fit();
 (function(){
   const back=Number(new URLSearchParams(location.search).get('back'));
   const x=document.getElementById('backToLevel'); if(!back||!x) return;
-  x.style.display='flex'; roughen(x,{r:20,sw:2.6,amp:1.2});
+  x.style.display='flex'; roughen(x,{r:11,sw:2.6,amp:1.2});
   x.onclick=()=>{ location.href='index.html?popup='+back; };
 })();
 </script>

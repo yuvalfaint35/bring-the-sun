@@ -36,7 +36,7 @@
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
 #lvPop .stat b{font-size:32px;line-height:1;display:flex;align-items:center;gap:6px}
 #lvPop .stat b img{width:30px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-#lvPop .boosts{display:flex;justify-content:center;gap:34px;margin:22px 0 16px}
+#lvPop .boosts{display:flex;justify-content:center;gap:34px;margin:24px 0 18px}
 #lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}
 #lvPop .ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #lvPop .ring img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));transition:filter .2s}
@@ -84,10 +84,6 @@
       <div class="goal" aria-label="${cfg.bears.length} bears"><img src="assets/board/bear.png" alt=""><small>×</small>${cfg.bears.length}</div>
       <div class="goal" aria-label="${cfg.target} ${rune} runes"><img src="assets/board/${rune}.png" alt="" style="animation-delay:.12s"><small>×</small>${cfg.target}</div>
     </div>
-    <div class="stats">
-      <div class="stat"><span>MOVES</span><b>${cfg.moves}</b></div>
-      <div class="stat"><span>LIVES</span><b><img src="assets/hud_heart.png" alt="">${progress.lives}</b></div>
-    </div>
     <div class="boosts"></div>
     <button class="play">PLAY<span class="shine"><i></i></span></button>
   </div>
@@ -114,10 +110,9 @@
     phone.append(pop);
 
     // Yuval's shaky line on everything that is a frame or a button
-    pop.querySelectorAll('.stat').forEach((s) => roughen(s, { fill: 'rgba(255,255,255,.12)', stroke: '#2E4744', sw: 2.4, r: 12 }));
     pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 13, amp: 1, sw: 2.2 }));
     roughen(pop.querySelector('.play'), { r: 14, sw: 3, amp: 1.6 });
-    roughen(pop.querySelector('.x'), { r: 20, sw: 2.6, amp: 1.2 });
+    roughen(pop.querySelector('.x'), { r: 11, sw: 2.6, amp: 1.2 });
 
     const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 200); };
     pop.querySelector('.x').onclick = close;
