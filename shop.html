@@ -99,8 +99,8 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
       .hud .pill span{position:absolute;left:22px;right:10px;top:0;bottom:4px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:#141210;text-shadow:none}
       .hud .ico{position:absolute;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
     </style>
-    <div role="img" aria-label="Lives: 5" style="position:absolute;left:14px;top:27px;width:112px;height:50px">
-      <div class="pill" style="left:28px"><span>5</span></div>
+    <div role="img" id="livesBox" aria-label="Lives: 4" style="position:absolute;left:14px;top:27px;width:112px;height:50px">
+      <div class="pill" style="left:28px"><span id="lives">4</span></div>
       <img class="ico" src="assets/hud_heart.png" alt="" style="left:0;top:0;width:52px;height:48px">
     </div>
     <div role="img" id="coinsBox" aria-label="Coins" style="position:absolute;left:268px;top:27px;width:112px;height:50px">
@@ -302,6 +302,10 @@ function fit() { phone.style.transform = 'scale(' + Math.min(innerHeight / 880, 
 addEventListener('resize', fit); fit();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(roughAll);
 }
+</script>
+<script>
+// lives: the same number as on the map (saved progress), so the HUD doesn't change between tabs
+try { const p = JSON.parse(localStorage.getItem('bring-the-sun.progress.v1')); if (Number.isInteger(p?.lives)) { document.getElementById('lives').textContent = p.lives; document.getElementById('livesBox').setAttribute('aria-label', 'Lives: ' + p.lives); } } catch (e) {}
 </script>
 <script>
 // opened from a level popup (shop.html?back=N): show the X that goes straight back to that level
