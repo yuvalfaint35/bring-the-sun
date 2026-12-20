@@ -140,4 +140,7 @@ addEventListener('message',event=>{
   else showMap(reward);
 });
 addEventListener('resize',fit);
-showMap();
+// Back from the shop's X: reopen this level's popup straight away
+const backTo=Number(new URLSearchParams(location.search).get('popup'));
+if(backTo) history.replaceState(null,'',location.pathname);
+showMap().then(()=>{ if(backTo===currentLevel()) askToPlay(backTo); });

@@ -35,7 +35,7 @@
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
 #lvPop .stat b{font-size:32px;line-height:1;display:flex;align-items:center;gap:6px}
 #lvPop .stat b img{width:30px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-#lvPop .boosts{display:flex;justify-content:center;gap:34px;margin:10px 0 16px}
+#lvPop .boosts{display:flex;justify-content:center;gap:34px;margin:22px 0 16px}
 #lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}
 #lvPop .ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #lvPop .ring img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));transition:filter .2s}
@@ -85,7 +85,6 @@
       <div class="stat"><span>MOVES</span><b>${cfg.moves}</b></div>
       <div class="stat"><span>LIVES</span><b><img src="assets/hud_heart.png" alt="">${progress.lives}</b></div>
     </div>
-    <div class="lbl">CHOOSE BOOSTERS</div>
     <div class="boosts"></div>
     <button class="play">PLAY<span class="shine"><i></i></span></button>
   </div>
@@ -93,13 +92,18 @@
     const box = pop.querySelector('.boosts');
     BOOSTERS.forEach((b) => {
       const n = owned[b.id] || 0;
+      // choosing a booster spends one: the count goes down; un-choosing gives it back
+      const left = () => n - (picked.has(b.id) ? 1 : 0);
       const btn = el(`<button class="bst${n ? '' : ' zero'}${n && picked.has(b.id) ? ' on' : ''}" aria-pressed="${n > 0 && picked.has(b.id)}"
-        aria-label="${b.name}${n ? ', ' + n + ' left' : ', none left — get more in the shop'}">
-        <span class="ring" style="position:relative"><img src="${b.img}" alt=""><span class="badge${n ? '' : ' plus'}">${n || '+'}</span></span>${b.name}</button>`);
+        aria-label="${b.name}${n ? '' : ', none left — get more in the shop'}">
+        <span class="ring" style="position:relative"><img src="${b.img}" alt=""><span class="badge${n ? '' : ' plus'}">${n ? left() : '+'}</span></span>${b.name}</button>`);
       btn.onclick = () => {
-        if (!n) { location.href = 'shop.html'; return; }
+        if (!n) { location.href = 'shop.html?back=' + level; return; }
         picked.has(b.id) ? picked.delete(b.id) : picked.add(b.id);
         btn.classList.toggle('on', picked.has(b.id)); btn.setAttribute('aria-pressed', picked.has(b.id));
+        const badge = btn.querySelector('.badge');
+        badge.lastChild.textContent = left();
+        badge.animate([{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.5,.5,1)' });
         btn.querySelector('.ring').animate([{ scale: 1 }, { scale: 1.15 }, { scale: 1 }], 260);
       };
       box.append(btn);
