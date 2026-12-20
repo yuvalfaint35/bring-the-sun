@@ -14,19 +14,19 @@
 #lvPop{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,7,7,.72);
   font-family:Norse,serif;font-weight:700;animation:lvFade .25s ease-out}
 #lvPop.out{animation:lvFade .2s ease-in reverse forwards}
-#lvPop .panel{position:relative;width:318px;padding:10px 12px 14px;box-sizing:border-box;color:#2E4744;
+#lvPop .panel{position:relative;width:302px;height:482px;padding:14px 12px 18px;box-sizing:border-box;display:flex;flex-direction:column;margin-top:4px;color:#2E4744;
   border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:lvIn .5s cubic-bezier(.3,1.45,.5,1)}
 #lvPop button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;position:relative;isolation:isolate}
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
-#lvPop h2{margin:0 0 8px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
+#lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
 #lvPop .x{position:absolute;right:-4px;top:-4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
 #lvPop .x .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
-#lvPop .target{position:relative;height:84px;display:flex;align-items:center;justify-content:center;gap:34px;border-radius:12px;
+#lvPop .target{position:relative;height:96px;display:flex;align-items:center;justify-content:center;gap:34px;border-radius:12px;
   background:rgba(46,71,68,.1);box-shadow:inset 0 2px 4px rgba(46,71,68,.18)}
 #lvPop .goal{display:flex;align-items:center;gap:8px;font-size:30px;line-height:1}
 #lvPop .goal img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
@@ -36,7 +36,7 @@
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
 #lvPop .stat b{font-size:32px;line-height:1;display:flex;align-items:center;gap:6px}
 #lvPop .stat b img{width:30px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-#lvPop .boosts{display:flex;justify-content:center;gap:34px;margin:24px 0 18px}
+#lvPop .boosts{display:flex;justify-content:center;gap:30px;margin:auto 0}
 #lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}
 #lvPop .ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #lvPop .ring img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));transition:filter .2s}
@@ -47,7 +47,7 @@
 #lvPop .bst:not(.on):not(.zero) .ring img{filter:brightness(.88) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 #lvPop .badge{position:absolute;top:-6px;right:-8px;min-width:26px;height:26px;padding:5px 5px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
 #lvPop .badge.plus{font-size:22px;padding-top:3px}
-#lvPop .play{display:block;width:100%;height:62px;color:#fff;font-size:34px;letter-spacing:2px;padding-top:4px;overflow:visible;
+#lvPop .play{display:block;flex:none;width:100%;height:62px;color:#fff;font-size:34px;letter-spacing:2px;padding-top:4px;overflow:visible;
   animation:lvBreath 1.6s ease-in-out .6s infinite;transition:transform .1s}
 #lvPop .play .shine{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
 #lvPop .play .shine i{position:absolute;top:-10px;left:0;width:46px;height:90px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));
