@@ -14,14 +14,14 @@
 #lvPop{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(5,7,7,.72);
   font-family:Norse,serif;font-weight:700;animation:lvFade .25s ease-out}
 #lvPop.out{animation:lvFade .2s ease-in reverse forwards}
-#lvPop .panel{position:relative;width:302px;height:482px;padding:14px 12px 18px;box-sizing:border-box;display:flex;flex-direction:column;margin-top:4px;color:#2E4744;
-  border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;
+#lvPop .panel{position:relative;width:302px;height:482px;padding:28px 26px 32px;box-sizing:border-box;display:flex;flex-direction:column;margin-top:4px;color:#2E4744;
+  background:url(assets/stone_card_1.png) center/100% 100% no-repeat;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:lvIn .5s cubic-bezier(.3,1.45,.5,1)}
 #lvPop button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;position:relative;isolation:isolate}
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-#lvPop .x{position:absolute;right:-4px;top:-4px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
 #lvPop .x .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}

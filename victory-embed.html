@@ -137,15 +137,16 @@ body{background:#1b1f1f;display:flex;align-items:center;justify-content:center;f
   position:absolute;left:42px;top:252px;width:243px;height:143px;
   display:flex;align-items:center;justify-content:center;gap:43px;
   color:#273733;font:23px/28px Norse;text-align:center;
-  background:url(assets/parchment_blank.png) -38px -197px / 320px 513px;
-  mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent),linear-gradient(transparent,black 4%,black 93%,transparent);
-  mask-composite:intersect;
 }
 .actual-goals img {display:block;width:52px;height:55px;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #29180866)}
 .live-result #continue {visibility:hidden;animation:ready .01s 2.1s forwards}
 @keyframes ready {to{visibility:visible}}
 .live-result #continue:hover {background:#ffffff16}
-.live-result.final #continue {background:#142422;color:white;font:19px Norse;border:2px solid white}
+.sacount{position:absolute;width:64px;text-align:center;font-size:17px;font-weight:400;color:#2E4744}
+.live-result .sacount{display:none}
+#continue .clabel{position:absolute;left:0;right:0;top:19px;text-align:center;font-size:19px;font-weight:700;color:#fff}
+.live-result.final #continue .clabel{top:33px}
+#continue .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 @media(prefers-reduced-motion:reduce){
   .live-result #victory * {animation:none!important}
   .live-result #victory #continue {visibility:visible}
@@ -154,6 +155,7 @@ body{background:#1b1f1f;display:flex;align-items:center;justify-content:center;f
 }
 </style>
 <script src="levels.js"></script>
+<script src="button-outline.js"></script>
 <script>
 const resultLevel=Number(new URLSearchParams(location.search).get('result'));
 const liveResult=levels[resultLevel-1];
@@ -182,8 +184,11 @@ if(liveResult) document.documentElement.classList.add('live-result');
 
       <!-- the card (Yuval's design, used as is) -->
       <div class="winin" style="position: absolute; left: 33.6px; top: 115.8px; width: 326.8px; height: 567px">
-        <img src="assets/board_nochev.png" alt="Goals complete: bear 3/3, owl 3/3, rune 10/10." style="position: absolute; inset: 0; width: 100%; height: 100%">
-        <img class="chevshake" src="assets/chev.png" alt="" style="position: absolute; left: 149.4px; top: 449.2px; width: 25.1px; height: 25.1px">
+        <!-- carved stone panel, same as the shop and the level card -->
+        <img src="assets/stone_card_1.png" alt="Goals complete" style="position: absolute; left: 13.4px; top: 68.7px; width: 300px; height: 482px; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35))">
+        <span class="sacount" style="left: 62px; top: 352px">3/3</span>
+        <span class="sacount" style="left: 128.7px; top: 320px">3/3</span>
+        <span class="sacount" style="left: 190px; top: 352px">10/10</span>
       <!-- goals bounce one by one -->
         <img class="bounceicon" src="assets/g_bear.png" alt="" style="position: absolute; left: 67.7px; top: 290.7px; width: 53.1px; height: 58.1px; animation-delay: 2.35s">
         <img class="bounceicon" src="assets/g_owl.png" alt="" style="position: absolute; left: 134.3px; top: 259.2px; width: 53.1px; height: 57.6px; animation-delay: 2.5s">
@@ -220,7 +225,7 @@ if(liveResult) document.documentElement.classList.add('live-result');
       <span aria-hidden="true" class="twinkle" style="position: absolute; left: 134px; top: 98px; width: 12px; height: 12px; opacity: 0; animation-delay: 5.10s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 184px; top: 104px; width: 9px; height: 9px; opacity: 0; animation-delay: 5.40s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 176px; top: 140px; width: 13px; height: 13px; opacity: 0; animation-delay: 5.70s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 140px; top: 142px; width: 8px; height: 8px; opacity: 0; animation-delay: 6.00s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 160px; top: 84px; width: 10px; height: 10px; opacity: 0; animation-delay: 6.30s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 196px; top: 128px; width: 8px; height: 8px; opacity: 0; animation-delay: 5.25s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span>
 
       <!-- NEXT LEVEL: the button in the design, made tappable -->
-      <button class="btn-reset btnglow" id="continue" aria-label="Next level" style="position: absolute; left: 139px; top: 518px; width: 114px; height: 86px; border-radius: 8px"></button>
+      <button class="btn-reset btnglow" id="continue" aria-label="Next level" style="position: absolute; left: 139px; top: 518px; width: 114px; height: 86px; isolation: isolate"><span class="clabel">NEXT LEVEL</span><img class="chevshake" src="assets/chev.png" alt="" style="position: absolute; left: 44.4px; top: 47px; width: 25.1px; height: 25.1px"></button>
       <button class="btn-reset fade" id="back" aria-label="Back (replays the victory)" style="position: absolute; left: 20.6px; top: 765.5px; width: 59.6px; height: 60.1px; animation-delay: 5.5s">
         <img src="assets/back_2x.png" alt="" style="width: 100%; height: 100%">
       </button>
@@ -379,6 +384,7 @@ function showVictory() {
   const v = $('victory'); const fresh = v.cloneNode(true); v.replaceWith(fresh);   // restart every entrance animation
   $('continue').addEventListener('click',liveResult ? ()=>parent.postMessage('result:next','*') : start);
   $('intro').style.display = 'none'; $('map').style.display = 'none'; fresh.style.display = 'block';
+  $('continue').querySelector('.rb')?.remove(); roughen($('continue'), { r: 10, sw: 2.6, amp: 1.4 });
   $('back').addEventListener('click',liveResult ? ()=>parent.postMessage('result:map','*') : showVictory);
   later(420, () => { playThud(); playChord([523, 659, 784, 1047, 1319], 0.06, 0.16, 1.1); });
   later(2100, playThud);
@@ -420,7 +426,7 @@ if(liveResult){
   $('back').setAttribute('aria-label','Back to map');
   if(resultLevel===levels.length){
     document.documentElement.classList.add('final');
-    $('continue').textContent='BACK TO MAP';
+    $('continue').innerHTML='<span class="clabel">BACK TO MAP</span>';
     $('continue').setAttribute('aria-label','Back to map');
   }
   showVictory();

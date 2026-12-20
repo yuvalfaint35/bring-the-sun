@@ -116,6 +116,11 @@ function displayResult(visible,won=false){
       scores.append(score);
     }
     extra.disabled=usedExtra;
+    // Yuval's shaky outline on the two buttons of the stone card
+    for(const [btn,fill,stroke] of [[extra,'#121a19','#fff'],[retry,'#cda373','#2E3A33']]){
+      btn.querySelector(':scope > .rb')?.remove();
+      roughen(btn,{fill,stroke,r:10,sw:2.6,amp:1.4});
+    }
   }
 }
 retry.onclick=async()=>{
