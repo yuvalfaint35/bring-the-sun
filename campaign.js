@@ -82,15 +82,20 @@ async function showMap(achievement){
   await mapIntro();
   if(!achievement?.fresh) return;
   const shield=phone.querySelector('[data-level="'+achievement.level+'"]');
-  const piece=phone.querySelector('[aria-label^="Sun pieces"] img:last-child');
+  // A sun shard flies from the shield into the stone in the HUD
+  const stone=phone.querySelector('img[aria-label^="Sun pieces"]');
+  const piece=document.createElement('img');
+  piece.src='assets/hud_shard.png'; piece.alt='';
+  piece.style.cssText='position:absolute;left:176px;top:46px;width:38px;height:42px;pointer-events:none;filter:drop-shadow(0 0 8px rgba(250,160,40,.9))';
+  stone.parentElement.append(piece);
   const a=shield.getBoundingClientRect(), b=piece.getBoundingClientRect();
   const scale=phone.getBoundingClientRect().width/390;
   const x=(a.left+a.width/2-b.left-b.width/2)/scale;
   const dy=(a.top+a.height/2-b.top-b.height/2)/scale;
   piece.animate([{transform:'translate('+x+'px,'+dy+'px) scale(2)',opacity:0},
-    {opacity:1,offset:.12},{transform:'none',opacity:1}],
-    {duration:950,delay:0,easing:'ease-in-out',fill:'backwards'});
-  piece.parentElement.animate([{scale:1},{scale:1.24},{scale:1}],{duration:480,delay:800});
+    {opacity:1,offset:.12},{transform:'none',opacity:1,offset:.85},{transform:'scale(.6)',opacity:0}],
+    {duration:950,delay:0,easing:'ease-in-out',fill:'both'}).finished.then(()=>piece.remove(),()=>piece.remove());
+  stone.animate([{scale:1},{scale:1.18},{scale:1}],{duration:480,delay:800});
 }
 function playLevel(level){
   if(active || stage.inert || level!==currentLevel()) return;
