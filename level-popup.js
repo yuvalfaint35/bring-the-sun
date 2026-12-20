@@ -26,11 +26,9 @@
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
-#lvPop .target{position:relative;height:96px;display:flex;align-items:center;justify-content:center;gap:34px;border-radius:12px;
-  background:rgba(46,71,68,.1);box-shadow:inset 0 2px 4px rgba(46,71,68,.18)}
-#lvPop .goal{display:flex;align-items:center;gap:8px;font-size:30px;line-height:1}
-#lvPop .goal img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
-#lvPop .goal small{font-size:20px;margin-right:-4px;opacity:.75}
+#lvPop .target{position:relative;height:104px;display:flex;align-items:center;justify-content:center;gap:44px}
+#lvPop .goal{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:26px;line-height:1}
+#lvPop .goal img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
 #lvPop .stats{display:flex;gap:10px;margin:12px 0 4px}
 #lvPop .stat{position:relative;isolation:isolate;flex:1;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
@@ -81,8 +79,8 @@
     <h2 id="lvTitle">LEVEL ${level}</h2>
     <div class="lbl">TARGET</div>
     <div class="target">
-      <div class="goal" aria-label="${cfg.bears.length} bears"><img src="assets/board/bear.png" alt=""><small>×</small>${cfg.bears.length}</div>
-      <div class="goal" aria-label="${cfg.target} ${rune} runes"><img src="assets/board/${rune}.png" alt="" style="animation-delay:.12s"><small>×</small>${cfg.target}</div>
+      <div class="goal" aria-label="${cfg.bears.length} bears"><img src="assets/board/bear.png" alt="">${cfg.bears.length}</div>
+      <div class="goal" aria-label="${cfg.target} ${rune} runes"><img src="assets/board/${rune}.png" alt="" style="animation-delay:.12s">${cfg.target}</div>
     </div>
     <div class="boosts"></div>
     <button class="play">PLAY<span class="shine"><i></i></span></button>
