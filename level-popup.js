@@ -26,9 +26,9 @@
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
-#lvPop .target{position:relative;height:104px;display:flex;align-items:center;justify-content:center;gap:44px}
-#lvPop .goal{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:26px;line-height:1}
-#lvPop .goal img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
+#lvPop .target{position:relative;height:122px;display:flex;align-items:center;justify-content:center;gap:44px}
+#lvPop .goal{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:28px;line-height:1}
+#lvPop .goal img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
 #lvPop .stats{display:flex;gap:10px;margin:12px 0 4px}
 #lvPop .stat{position:relative;isolation:isolate;flex:1;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
