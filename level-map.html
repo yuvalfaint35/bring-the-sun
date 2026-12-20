@@ -119,7 +119,7 @@ class Component extends DCLogic {
     const YELLOW = 'assets/stone_yellow.png';
     const GREY = 'assets/stone-grey.png';
     const SHIELDS = ['assets/shield_1.png','assets/shield_2.png','assets/shield_3.png','assets/shield_4.png','assets/shield_5.png','assets/shield_6.png','assets/shield_7.png'];
-    const pts = [[160,1901],[225,1791],[205,1659],[180,1563],[160,1445],[105,1317],[80,1223],[170,1089],[160,979],[130,846],[145,719],[168,609],[180,479],[162,386],[102,245],[140,145]];
+    const pts = [[160,1901],[224,1795],[208,1674],[178,1553],[155,1432],[105,1318],[90,1202],[164,1103],[161,982],[132,862],[142,738],[167,617],[180,494],[157,373],[105,260],[140,145]];
     const level = Math.max(1, Math.min(16, Math.round(Number(this.props.level ?? 8))));
     const sel = (this.state && this.state.sel && this.state.sel <= level) ? this.state.sel : level;
     const curY = pts[level - 1][1];
