@@ -1,19 +1,10 @@
-/* Loaded in the <head> of every page with the tab bar (it must be there before the first paint). */
-/* page-to-page slide between tabs (cross-document view transitions): the HUD and the tab bar stay put,
-   the screen between them slides left or right in tab order, clipped to the phone's rounded frame */
+/* Loaded in the <head> of every page with the tab bar (it must be there before the first paint).
+   Switching tabs (separate pages) crossfades the screen smoothly instead of flashing;
+   the HUD and the tab bar stay put. Browsers without cross-document view transitions just switch as before. */
 @view-transition{navigation:auto}
 #phone{view-transition-name:screen}
 .hud{view-transition-name:hud}
 .tabbar{view-transition-name:tabbar}
-::view-transition-group(screen){overflow:hidden;border-radius:28px;animation-duration:.42s}
-::view-transition-old(screen),::view-transition-new(screen){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.8,.3,1);mix-blend-mode:normal;height:100%}
-html[data-tabdir="1"]::view-transition-old(screen){animation-name:tabOutL}
-html[data-tabdir="1"]::view-transition-new(screen){animation-name:tabInR}
-html[data-tabdir="-1"]::view-transition-old(screen){animation-name:tabOutR}
-html[data-tabdir="-1"]::view-transition-new(screen){animation-name:tabInL}
-::view-transition-group(hud),::view-transition-group(tabbar){animation-duration:.42s}
-@keyframes tabOutL{to{transform:translateX(-35%);opacity:0}}
-@keyframes tabOutR{to{transform:translateX(35%);opacity:0}}
-@keyframes tabInR{from{transform:translateX(100%)}}
-@keyframes tabInL{from{transform:translateX(-100%)}}
+::view-transition-group(*){animation-duration:.3s}
+::view-transition-old(screen),::view-transition-new(screen){animation-duration:.3s;animation-timing-function:ease-in-out}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

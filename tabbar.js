@@ -39,19 +39,8 @@
     const b = e.target.closest('nav.tabbar .tab'); if (!b || b.classList.contains('on')) return;
     const t = TABS.find((x) => x.id === b.dataset.tab); if (!t || !t.href) return;
     // let the new tab grow and the old one settle before the page changes
-    const nav = b.closest('nav.tabbar'), from = nav.querySelector('.tab.on');
-    const dir = Math.sign(TABS.findIndex((x) => x.id === b.dataset.tab) - TABS.findIndex((x) => x.id === from?.dataset.tab));
-    try { sessionStorage.setItem('tabdir', dir); } catch (err) {}
-    from?.classList.remove('on'); b.classList.add('on');
+    const nav = b.closest('nav.tabbar'); nav.querySelector('.tab.on')?.classList.remove('on'); b.classList.add('on');
     setTimeout(() => { location.href = t.href; }, 220);
-  });
-  // the new page reads which way to slide (set by the tab tap on the page before)
-  addEventListener('pagereveal', (e) => {
-    let dir = null; try { dir = sessionStorage.getItem('tabdir'); sessionStorage.removeItem('tabdir'); } catch (err) {}
-    if (!e.viewTransition) return;
-    if (!dir) { e.viewTransition.skipTransition(); return; }
-    document.documentElement.dataset.tabdir = dir;
-    e.viewTransition.finished.finally(() => { delete document.documentElement.dataset.tabdir; });
   });
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
