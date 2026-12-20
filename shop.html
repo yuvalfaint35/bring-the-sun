@@ -24,9 +24,9 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
 .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .dark:active{transform:translateY(2px) scale(.97)}
-.label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:14px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:20px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 
-#scroll{position:absolute;left:0;right:0;top:144px;bottom:112px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 24px;scrollbar-width:none}
+#scroll{position:absolute;left:0;right:0;top:144px;bottom:84px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 24px;scrollbar-width:none}
 #scroll::-webkit-scrollbar{display:none}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -44,19 +44,6 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .card .icon img.zero{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.35));transition:filter .35s}
 .locked .buy{color:#b7bcbc;cursor:default;font-size:13px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
-
-/* nav — same as the map, SHOP is the current tab */
-nav{position:absolute;left:0;right:0;bottom:10px;height:100px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 8px}
-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;text-decoration:none}
-nav a span.st{position:relative;width:54px;height:54px;display:block}
-nav a img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
-nav a .t{font-size:15px;font-weight:700;letter-spacing:1px;color:rgba(231,222,179,.8)}
-nav a.cur .t{color:#fff;font-weight:700}
-nav a.cur span.st{width:62px;height:62px}
-nav a.cur img{filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(250,196,60,.75))}
-nav a.play{width:84px}
-nav a.play span.st{width:74px;height:74px}
-nav a.play .t{font-size:17px;color:#E7DEB3}
 
 /* modal */
 #modal{position:absolute;inset:0;background:rgba(5,7,7,.7);display:none;align-items:center;justify-content:center;z-index:20}
@@ -117,10 +104,10 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
   </div>
 
   <div id="scroll">
-    <h1 style="margin:0 4px 4px;font-size:30px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
+    <h1 style="margin:0 4px 9px;font-size:30px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
 
     <!-- Starter pack -->
-    <div id="starter" class="parch" style="position:relative;height:178px;margin-top:4px;overflow:visible">
+    <div id="starter" class="parch" style="position:relative;height:190px;margin-top:4px;overflow:visible">
       <img id="chest" src="assets/chest_coins.png" alt="A Viking chest full of gold coins with a sun shard on top" style="position:absolute;left:-8px;top:-14px;width:150px;height:166px;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.3));animation:chestBob 3.2s ease-in-out infinite">
       <div style="position:absolute;left:138px;right:4px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:space-between">
         <div>
@@ -140,14 +127,8 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
     <div class="grid" id="boosters"></div>
   </div>
 
-  <!-- nav -->
-  <nav>
-    <a class="cur" href="#" aria-current="page"><span class="st"><img src="assets/A_nav_shop.png" alt=""></span><span class="t">SHOP</span></a>
-    <a href="#"><span class="st"><img src="assets/A_nav_team.png" alt=""></span><span class="t">TEAM</span></a>
-    <a class="play" href="index.html"><span class="st"><img src="assets/A_nav_play.png" alt=""></span><span class="t">PLAY</span></a>
-    <a href="#"><span class="st"><img src="assets/A_nav_ranks.png" alt=""></span><span class="t">RANKS</span></a>
-    <a href="#"><span class="st"><img src="assets/A_nav_settings.png" alt=""></span><span class="t">SETTINGS</span></a>
-  </nav>
+  <!-- nav: shared tab bar -->
+  <nav class="tabbar" data-active="shop"></nav>
 
   <!-- confirm -->
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
@@ -165,6 +146,7 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 </div></div>
 
 <script src="button-outline.js"></script>
+<script src="tabbar.js"></script>
 <script>
 {
 const BAG = 'assets/coin_1.png';
