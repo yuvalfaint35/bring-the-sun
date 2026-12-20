@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bringing the Sun Back — Arrows Animation</title>
+<style>
+
+@font-face{font-family:"Norse";src:url(assets/Norse-Regular.otf) format("opentype");font-weight:400}
+@font-face{font-family:"Norse";src:url(assets/Norse-Bold.otf) format("opentype");font-weight:700}
+body{margin:0}
+.btn-reset{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit}
+@keyframes fly{0%{transform:translateY(-620%)}100%{transform:translateY(0)}}
+@keyframes quiver{0%{transform:rotate(0)}20%{transform:rotate(7deg)}45%{transform:rotate(-5deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes hit1{0%{transform:scale(1)}30%{transform:scale(0.9) translateY(3px)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes hit2{0%{transform:scale(1)}30%{transform:scale(0.9) translateY(3px)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes hit3{0%{transform:scale(1)}30%{transform:scale(0.88) translateY(4px)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes chip{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@keyframes pop{0%{transform:translate(-50%,0) scale(0.4);opacity:0}25%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-34px) scale(1);opacity:0}}
+@keyframes flash{0%{transform:scale(0.6);opacity:0.95}100%{transform:scale(2.2);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sunPop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.fly{animation:fly 0.26s cubic-bezier(0.55,0,1,0.45) both}
+.quiver{animation:quiver 0.5s 0.26s ease-out both;transform-origin:50% 100%}
+.chip{animation:chip 0.55s 0.26s cubic-bezier(0.2,0.7,0.3,1) both}
+.pop{animation:pop 0.9s 0.3s ease-out both}
+.flash{animation:flash 0.8s ease-out both}
+.bob{animation:bob 3.2s ease-in-out infinite}
+.fade{animation:fadeIn 0.35s ease-out both}
+.slowfade{animation:fadeIn 1.6s ease-in-out both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drop{0%{transform:translateY(-40px) scale(1.25);opacity:0}60%{transform:translateY(4px) scale(0.97);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes popin{0%{transform:scale(0);opacity:0}65%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rise{0%{transform:translateY(24px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes flyToSun{0%{transform:translate(-65px,369px) scale(0.7) rotate(0);opacity:0}12%{opacity:1}55%{transform:translate(-90px,160px) scale(1.5) rotate(160deg)}100%{transform:translate(0,0) scale(0.9) rotate(360deg);opacity:1}}
+@keyframes sunGrow{0%{transform:scale(1)}30%{transform:scale(1.45)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes burst{0%{transform:scale(0.5);opacity:1}100%{transform:scale(2.6);opacity:0}}
+@keyframes rays{0%{transform:scale(0.4) rotate(0);opacity:0}30%{opacity:1}100%{transform:scale(1.6) rotate(40deg);opacity:0}}
+@keyframes badgePop{0%{transform:scale(1)}35%{transform:scale(1.55)}60%{transform:scale(0.92)}100%{transform:scale(1)}}
+@keyframes plusUp{0%{transform:translate(-50%,6px) scale(0.5);opacity:0}25%{transform:translate(-50%,-4px) scale(1.2);opacity:1}100%{transform:translate(-50%,-30px) scale(1);opacity:0}}
+.spin{animation:spin 30s linear infinite}
+.drop{animation:drop 0.6s cubic-bezier(0.3,1.4,0.5,1) both}
+.popin{animation:popin 0.5s cubic-bezier(0.3,1.5,0.5,1) both}
+.rise{animation:rise 0.5s ease-out both}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.flytosun{animation:flyToSun 0.9s cubic-bezier(0.45,0,0.3,1) both}
+.sungrow{animation:sunGrow 1.1s cubic-bezier(0.3,1.3,0.5,1) both}
+.burst{animation:burst 0.9s ease-out both}
+.rays{animation:rays 1.1s ease-out both}
+@keyframes sunGlowK{0%{transform:scale(0.5);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1.05);opacity:0.85}100%{transform:scale(1.25);opacity:0}}
+.sunglow{animation:sunGlowK 1.8s ease-out both}
+.badgepop{animation:badgePop 0.7s 0.2s ease-out both}
+.plusup{animation:plusUp 1.3s 0.15s ease-out both}
+.card{border-style:solid;border-width:34px;border-image:url(assets/stone-tab.png) 70 fill / 34px stretch;box-sizing:border-box}
+@keyframes cardIn{0%{transform:translateY(-70px) rotate(-4deg) scale(0.9);opacity:0}55%{transform:translateY(8px) rotate(1deg) scale(1.02);opacity:1}80%{transform:translateY(-3px) rotate(-0.5deg)}100%{transform:none;opacity:1}}
+@keyframes cardHit{0%{transform:none}35%{transform:translateY(3px) rotate(0.5deg)}100%{transform:none}}
+@keyframes sunRise{0%{transform:translateY(70px) scale(0.55);opacity:0}60%{transform:translateY(-8px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}
+@keyframes stamp{0%{transform:scale(2.4);opacity:0;letter-spacing:12px}55%{transform:scale(0.92);opacity:1}75%{transform:scale(1.05)}100%{transform:scale(1);opacity:1;letter-spacing:3px}}
+@keyframes chunkIn{0%{transform:translate(-40px,330px) scale(0.6) rotate(0);opacity:0}15%{opacity:1}60%{transform:translate(-80px,120px) scale(1.6) rotate(200deg)}100%{transform:translate(0,0) scale(1) rotate(360deg);opacity:1}}
+@keyframes vanish{to{opacity:0}}
+@keyframes twinkle{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+@keyframes tick{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.cardin{animation:cardIn 0.75s 0.15s cubic-bezier(0.3,1.3,0.5,1) both, cardHit 0.3s 2.66s ease-out, cardHit 0.3s 3.11s ease-out, cardHit 0.35s 3.56s ease-out}
+.sunrise{animation:sunRise 0.8s 0.5s cubic-bezier(0.3,1.4,0.5,1) both}
+.stamp{animation:stamp 0.6s 0.95s cubic-bezier(0.3,1.2,0.5,1) both}
+.twinkle{animation:twinkle 1.8s ease-in-out infinite}
+.tick{animation:tick 0.35s ease-out both}
+@keyframes winIn{0%{transform:translateY(-90px) rotate(-3deg) scale(0.88);opacity:0}55%{transform:translateY(10px) rotate(0.8deg) scale(1.02);opacity:1}78%{transform:translateY(-4px) rotate(-0.4deg)}100%{transform:none;opacity:1}}
+@keyframes sweep{0%{transform:translateX(-140%) skewX(-20deg);opacity:0}15%{opacity:1}100%{transform:translateX(260%) skewX(-20deg);opacity:0}}
+@keyframes glowPulse{0%,100%{transform:scale(0.85);opacity:0.75}50%{transform:scale(1.15);opacity:1}}
+@keyframes bounceIcon{0%{transform:scale(1)}35%{transform:scale(1.32) rotate(-6deg)}60%{transform:scale(0.94) rotate(3deg)}100%{transform:scale(1)}}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 0 0 rgba(46,230,232,0),0 0 0 rgba(46,230,232,0)}50%{box-shadow:0 0 0 3px rgba(46,230,232,0.9),0 0 22px rgba(46,230,232,0.8)}}
+.winin{animation:winIn 0.8s 1.6s cubic-bezier(0.3,1.3,0.5,1) both}
+@keyframes gallopIn{0%{transform:translateX(-440px)}100%{transform:translateX(0)}}
+@keyframes gallopBob{0%{transform:translateY(0) rotate(0)}8%{transform:translateY(-6px) rotate(-1deg)}16%{transform:translateY(0) rotate(0.4deg)}24%{transform:translateY(-5.5px) rotate(-0.9deg)}32%{transform:translateY(0) rotate(0.35deg)}40%{transform:translateY(-4.8px) rotate(-0.8deg)}48%{transform:translateY(0) rotate(0.3deg)}56%{transform:translateY(-3.8px) rotate(-0.6deg)}64%{transform:translateY(0) rotate(0.2deg)}72%{transform:translateY(-2.6px) rotate(-0.4deg)}80%{transform:translateY(0) rotate(0.1deg)}88%{transform:translateY(-1.2px) rotate(-0.2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes landBounce{0%{transform:translateY(0)}40%{transform:translateY(5px) scaleY(0.97)}100%{transform:translateY(0)}}
+@keyframes dust{0%{transform:scale(0.3);opacity:0.8}100%{transform:scale(1.8) translateX(-30px);opacity:0}}
+@keyframes titleIn{0%{transform:translateY(92px) scale(9) rotate(-8deg);opacity:0}16%{transform:translateY(92px) scale(2.35) rotate(2deg);opacity:1}28%{transform:translateY(92px) scale(3.15) rotate(-2deg);opacity:1}40%{transform:translateY(92px) scale(2.5) rotate(1.5deg);opacity:1}54%{transform:translateY(92px) scale(2.75) rotate(-0.5deg);opacity:1}70%{transform:translateY(92px) scale(2.6) rotate(0);opacity:1}100%{transform:translateY(92px) scale(2.65) rotate(0);opacity:1}}
+@keyframes titleSettle{0%{transform:translateY(92px) scale(2.65);opacity:1}70%{transform:translateY(-6px) scale(0.92);opacity:1}85%{transform:translateY(2px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}
+@keyframes flashW{0%{opacity:0}12%{opacity:0.85}100%{opacity:0}}
+@keyframes shock{0%{transform:scale(0.2);opacity:1;border-width:14px}100%{transform:scale(3.2);opacity:0;border-width:1px}}
+@keyframes spark{0%{transform:translate(0,0) scale(1.3) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0.2) rotate(180deg);opacity:0}}
+@keyframes goldGlow{0%{opacity:0;transform:scale(0.4)}20%{opacity:1;transform:scale(1.1)}50%{opacity:0.75;transform:scale(0.95)}75%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(0.5)}}
+@keyframes shakeIt{0%,100%{transform:none}20%{transform:translate(-6px,4px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(2px,-1px)}}
+.flashw{animation:flashW 0.7s 0.42s ease-out both}
+.shock{animation:shock 0.8s 0.42s cubic-bezier(0.2,0.7,0.3,1) both}
+.spark{animation:spark 1s cubic-bezier(0.15,0.7,0.3,1) both}
+.goldglow{animation:goldGlow 1.9s 0.3s ease-in-out both}
+.shakeit{animation:shakeIt 0.35s 0.42s ease-out}
+@keyframes titleBurst{0%{transform:scale(0.2) rotate(0);opacity:0}15%{opacity:1}70%{opacity:0.9}100%{transform:scale(1.5) rotate(50deg);opacity:0}}
+@keyframes letterDim{0%,100%{filter:drop-shadow(0 0 0 rgba(250,196,60,0))}50%{filter:drop-shadow(0 0 10px rgba(250,196,60,0.95))}}
+.gallopin{animation:gallopIn 2.3s 2.9s cubic-bezier(0.25,0.6,0.3,1) both}
+.gallopbob{animation:gallopBob 2.3s 2.9s ease-in-out both}
+.dust{animation:dust 0.6s ease-out both}
+.titlebig{animation:titleIn 1.4s 0.2s cubic-bezier(0.3,1.1,0.4,1) both, titleSettle 0.7s 1.65s cubic-bezier(0.4,0,0.3,1) forwards}
+.titleburst{animation:titleBurst 1.8s 0.4s ease-out both}
+.raysin{animation:fadeIn 0.9s 4.7s both}
+.sweep{animation:sweep 1s 5.6s ease-in-out both}
+.glowpulse{animation:glowPulse 1.6s ease-in-out infinite}
+.bounceicon{animation:bounceIcon 0.55s cubic-bezier(0.3,1.4,0.5,1) both}
+.btnglow{animation:none}
+@keyframes chevShake{0%,58%,100%{transform:translateX(0) rotate(0)}63%{transform:translateX(1.4px) rotate(2deg)}68%{transform:translateX(-1px) rotate(-1.5deg)}73%{transform:translateX(1.2px) rotate(1.5deg)}78%{transform:translateX(-0.6px) rotate(-0.8deg)}84%{transform:translateX(0.3px) rotate(0)}}
+.chevshake{animation:chevShake 1.5s 5.6s ease-in-out infinite}
+.goldout{animation:vanish 0.4s 2.15s ease-in forwards}
+.darkin{opacity:0;animation:fadeIn 0.4s 2.15s ease-out forwards}
+@media (prefers-reduced-motion: reduce){.fly,.quiver,.chip,.chevshake,.goldout,.darkin,.pop,.flash,.bob,.slowfade,.spin,.drop,.popin,.rise,.pulse,.flytosun,.sungrow,.burst,.rays,.sunglow,.badgepop,.plusup,.cardin,.sunrise,.stamp,.twinkle,.tick,.winin,.flashw,.shock,.spark,.goldglow,.shakeit,.gallopin,.gallopbob,.dust,.titlebig,.titleburst,.raysin,.sweep,.glowpulse,.bounceicon,.btnglow{animation-duration:0.01s}}
+
+html,body{height:100%}
+body{background:#1b1f1f;display:flex;align-items:center;justify-content:center;font-family:Norse,serif}
+#phone{width:390px;height:844px;position:relative;overflow:hidden;background:#070A0A;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+#intro,#victory,#map{position:absolute;inset:0}
+#victory{display:none}
+#map{display:none}
+.num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:3px;font-family:Norse,serif;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,0.55)}
+.stuck{position:absolute;width:26.6%;height:66%;overflow:hidden;transform-origin:50% 100%}
+.stuck img{display:block;width:100%;height:145%}
+.arrowIn{position:absolute;width:26.6%;height:66%;transform-origin:50% 100%}
+.arrowIn .q{position:absolute;inset:0}
+.arrowIn .clip{position:absolute;inset:0;clip-path:inset(-3000px -3000px 0 -3000px)}
+.arrowIn img{display:block;width:100%;height:145%;filter:drop-shadow(1px 1px 0 rgba(0,0,0,0.35))}
+#camera{position:absolute;inset:0;transform-origin:130px 422px;transition:transform 0.7s cubic-bezier(0.3,0.7,0.2,1)}
+#ringProg{transition:stroke-dasharray 1.4s cubic-bezier(0.3,0.9,0.3,1)}
+#replay{display:none}
+#soundToggle{position:fixed;top:16px;right:16px;font:14px system-ui,sans-serif;color:#E7DEB3;background:#0E0D0C;border:1px solid #555;border-radius:20px;padding:8px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<button id="soundToggle" type="button">Sound: on</button>
+<div id="phone">
+  <!-- ===== 0. Tap to start (browsers only allow sound after a tap) ===== -->
+  <section id="intro">
+    <button class="btn-reset" id="start" style="position: absolute; inset: 0; width: 100%; background: #2B2B2B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-family: Norse, serif; font-weight: 700; color: #E7DEB3">
+      <span class="pulse" style="font-size: 40px; letter-spacing: 3px">TAP TO PLAY</span>
+      <span style="font-family: system-ui, sans-serif; font-weight: 400; font-size: 14px; color: rgba(231,222,179,0.7)">Level 8 · turn the sound on</span>
+    </button>
+  </section>
+
+  <!-- ===== 1. Victory — Yuval's "Succeeded" screen, brought to life ===== -->
+  <section id="victory">
+    <div class="fade" style="position: absolute; inset: 0; overflow: hidden; font-family: Norse, serif; font-weight: 700">
+      <!-- the game behind, under the screen's dim overlay -->
+      <img src="assets/river_strip3.jpg" alt="" style="position: absolute; left: 0; top: -667px; width: 390px; height: 2000px; filter: brightness(0.72) saturate(0.8)">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(15,15,15,0.74)"></div>
+      <!-- sun-coloured rays from the piece in the goddess's hand -->
+      <div class="raysin" style="position:absolute;inset:0;opacity:0"><div aria-hidden="true" class="spin" style="position: absolute; left: -59px; top: -94px; width: 440px; height: 440px; border-radius: 50%; background: repeating-conic-gradient(rgba(250,196,60,0.2) 0deg 7deg, rgba(250,196,60,0) 7deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 62%); mask-image: radial-gradient(circle, #000 12%, transparent 62%)"></div></div>
+
+      <!-- the card (Yuval's design, used as is) -->
+      <div class="winin" style="position: absolute; left: 33.6px; top: 115.8px; width: 326.8px; height: 567px">
+        <img src="assets/board_nochev.png" alt="Goals complete: bear 3/3, owl 3/3, rune 10/10." style="position: absolute; inset: 0; width: 100%; height: 100%">
+        <img class="chevshake" src="assets/chev.png" alt="" style="position: absolute; left: 149.4px; top: 449.2px; width: 25.1px; height: 25.1px">
+      <!-- goals bounce one by one -->
+        <img class="bounceicon" src="assets/g_bear.png" alt="" style="position: absolute; left: 67.7px; top: 290.7px; width: 53.1px; height: 58.1px; animation-delay: 2.35s">
+        <img class="bounceicon" src="assets/g_owl.png" alt="" style="position: absolute; left: 134.3px; top: 259.2px; width: 53.1px; height: 57.6px; animation-delay: 2.5s">
+        <img class="bounceicon" src="assets/g_rune.png" alt="" style="position: absolute; left: 197.5px; top: 296.8px; width: 51.1px; height: 50.1px; animation-delay: 2.65s">
+
+      </div>
+
+      <!-- the goddess gallops in on her chariot -->
+      <div class="gallopin" style="position: absolute; left: 59.7px; top: 115.8px; width: 300.8px; height: 181.5px">
+        <span aria-hidden="true" class="dust" style="position: absolute; left: 150px; top: 150px; width: 40px; height: 22px; border-radius: 50%; background: radial-gradient(rgba(214,190,150,0.8), rgba(214,190,150,0)); opacity: 0; animation-delay: 3.2s"></span>
+        <span aria-hidden="true" class="dust" style="position: absolute; left: 30px; top: 150px; width: 46px; height: 24px; border-radius: 50%; background: radial-gradient(rgba(214,190,150,0.8), rgba(214,190,150,0)); opacity: 0; animation-delay: 3.6s"></span>
+        <span aria-hidden="true" class="dust" style="position: absolute; left: 200px; top: 140px; width: 40px; height: 22px; border-radius: 50%; background: radial-gradient(rgba(214,190,150,0.8), rgba(214,190,150,0)); opacity: 0; animation-delay: 4.0s"></span>
+        <img class="gallopbob" src="assets/chariot_full.png" alt="The goddess on her chariot holds up the sun piece" style="position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 60% 90%">
+      </div>
+
+      <!-- SUCCEEDED: slams in huge and golden, then settles in its place -->
+      <div aria-hidden="true" class="flashw" style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255,246,210,1) 0%, rgba(255,214,120,0.7) 35%, rgba(250,196,60,0) 75%); opacity: 0"></div>
+      <div aria-hidden="true" class="goldglow" style="position: absolute; left: -15px; top: 262px; width: 420px; height: 320px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,214,120,0.75) 0%, rgba(250,180,40,0.35) 40%, rgba(250,196,60,0) 70%); opacity: 0"></div>
+      <div aria-hidden="true" class="titleburst" style="position: absolute; left: -5px; top: 222px; width: 400px; height: 400px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,214,120,0.55) 0deg 6deg, rgba(255,214,120,0) 6deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 65%); mask-image: radial-gradient(circle, #000 10%, transparent 65%); opacity: 0"></div>
+      <span aria-hidden="true" class="shock" style="position: absolute; left: 132px; top: 362px; width: 120px; height: 120px; border-radius: 50%; border: 14px solid #FAC43C; box-shadow: 0 0 24px rgba(250,196,60,0.9); box-sizing: border-box; opacity: 0"></span>
+      <span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: 147px; --dy: 24px; animation-delay: 0.42s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 187.0px; top: 417.0px; width: 10px; height: 10px; opacity: 0; --dx: 162px; --dy: 87px; animation-delay: 0.45s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 183.0px; top: 413.0px; width: 18px; height: 18px; opacity: 0; --dx: 133px; --dy: 160px; animation-delay: 0.48s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: 29px; --dy: 118px; animation-delay: 0.51s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 187.0px; top: 417.0px; width: 10px; height: 10px; opacity: 0; --dx: -39px; --dy: 153px; animation-delay: 0.42s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 183.0px; top: 413.0px; width: 18px; height: 18px; opacity: 0; --dx: -134px; --dy: 159px; animation-delay: 0.45s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: -125px; --dy: 66px; animation-delay: 0.48s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 187.0px; top: 417.0px; width: 10px; height: 10px; opacity: 0; --dx: -191px; --dy: 30px; animation-delay: 0.51s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 183.0px; top: 413.0px; width: 18px; height: 18px; opacity: 0; --dx: -235px; --dy: -38px; animation-delay: 0.42s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: -124px; --dy: -67px; animation-delay: 0.45s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 187.0px; top: 417.0px; width: 10px; height: 10px; opacity: 0; --dx: -108px; --dy: -130px; animation-delay: 0.48s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 183.0px; top: 413.0px; width: 18px; height: 18px; opacity: 0; --dx: -46px; --dy: -188px; animation-delay: 0.51s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: 30px; --dy: -118px; animation-delay: 0.42s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 187.0px; top: 417.0px; width: 10px; height: 10px; opacity: 0; --dx: 109px; --dy: -129px; animation-delay: 0.45s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 183.0px; top: 413.0px; width: 18px; height: 18px; opacity: 0; --dx: 200px; --dy: -106px; animation-delay: 0.48s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="spark" style="position: absolute; left: 185.0px; top: 415.0px; width: 14px; height: 14px; opacity: 0; --dx: 147px; --dy: -23px; animation-delay: 0.51s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span>
+      <div class="titlebig" style="position: absolute; left: 119.8px; top: 309.3px; width: 144.4px; height: 42.1px">
+        <div class="shakeit" style="position: relative; width: 100%; height: 100%">
+          <img class="goldout" src="assets/title_gold.png" alt="Succeeded" style="position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 4px rgba(255,190,60,0.85)) drop-shadow(0 2px 0 rgba(60,30,10,0.45))">
+          <img class="darkin" src="assets/title_green.png" alt="" style="position: absolute; left: 4px; top: 4px; width: 136.4px; height: 34.1px">
+        </div>
+        <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; mix-blend-mode: overlay">
+          <span class="sweep" style="position: absolute; top: -10px; left: 0; width: 50px; height: 70px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,1), rgba(255,255,255,0))"></span>
+        </div>
+      </div>
+
+      <!-- the sun piece in her hand glows -->
+      <span aria-hidden="true" class="glowpulse" style="position: absolute; left: 131px; top: 96px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,120,0.95) 0%, rgba(250,196,60,0.55) 35%, rgba(250,196,60,0) 70%); mix-blend-mode: screen; opacity: 0; animation-delay: 4.90s"></span>
+      <span aria-hidden="true" class="twinkle" style="position: absolute; left: 134px; top: 98px; width: 12px; height: 12px; opacity: 0; animation-delay: 5.10s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 184px; top: 104px; width: 9px; height: 9px; opacity: 0; animation-delay: 5.40s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 176px; top: 140px; width: 13px; height: 13px; opacity: 0; animation-delay: 5.70s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 140px; top: 142px; width: 8px; height: 8px; opacity: 0; animation-delay: 6.00s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 160px; top: 84px; width: 10px; height: 10px; opacity: 0; animation-delay: 6.30s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span><span aria-hidden="true" class="twinkle" style="position: absolute; left: 196px; top: 128px; width: 8px; height: 8px; opacity: 0; animation-delay: 5.25s; background: #FFE9A8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 4px #FAC43C)"></span>
+
+      <!-- NEXT LEVEL: the button in the design, made tappable -->
+      <button class="btn-reset btnglow" id="continue" aria-label="Next level" style="position: absolute; left: 139px; top: 518px; width: 114px; height: 86px; border-radius: 8px"></button>
+      <button class="btn-reset fade" id="back" aria-label="Back (replays the victory)" style="position: absolute; left: 20.6px; top: 765.5px; width: 59.6px; height: 60.1px; animation-delay: 5.5s">
+        <img src="assets/back_2x.png" alt="" style="width: 100%; height: 100%">
+      </button>
+    </div>
+  </section>
+
+  <section id="map">
+    <div id="camera">
+      <img src="assets/river_strip3.jpg" alt="" style="position:absolute;left:0;top:-667px;width:390px;height:2000px;filter:brightness(0.72) saturate(0.8)">
+      <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,10,0.45) 0%,rgba(7,10,10,0) 45%,rgba(7,10,10,0) 70%,rgba(7,10,10,0.5) 100%)"></div>
+<div class="bob" style="position:absolute;left:216px;top:620px;width:60px;height:60px;animation-delay:0s">
+  <img src="assets/shield_6.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 0 rgba(0,0,0,0.5))">
+  <span class="num" style="font-size:18px;color:#1E1A16">6</span><span class="stuck" style="left:16.7%;top:-43%;transform:rotate(-38deg)"><img src="assets/arrow_new_down.png" alt=""></span><span class="stuck" style="left:56.7%;top:-43%;transform:rotate(38deg)"><img src="assets/arrow_new_down.png" alt=""></span></div>
+<div class="bob" style="position:absolute;left:89px;top:526px;width:60px;height:60px;animation-delay:0.7s">
+  <img src="assets/shield_7.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 0 rgba(0,0,0,0.5))">
+  <span class="num" style="font-size:18px;color:#1E1A16">7</span><span class="stuck" style="left:16.7%;top:-43%;transform:rotate(-38deg)"><img src="assets/arrow_new_down.png" alt=""></span><span class="stuck" style="left:56.7%;top:-43%;transform:rotate(38deg)"><img src="assets/arrow_new_down.png" alt=""></span><span class="stuck" style="left:36.7%;top:-51%"><img src="assets/arrow_new_down.png" alt=""></span></div>
+<div class="bob" style="position:absolute;left:212px;top:282px;width:60px;height:60px;animation-delay:1.4s">
+  <img src="assets/shield_2.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) brightness(0.72) drop-shadow(0 4px 0 rgba(0,0,0,0.5))">
+  <span class="num" style="font-size:18px;color:#2B2B2B">9</span></div>
+<div class="bob" style="position:absolute;left:263px;top:149px;width:60px;height:60px;animation-delay:2.1s">
+  <img src="assets/shield_3.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) brightness(0.72) drop-shadow(0 4px 0 rgba(0,0,0,0.5))">
+  <span class="num" style="font-size:18px;color:#2B2B2B">10</span></div>
+
+      <div id="target" style="position:absolute;left:95px;top:387px;width:70px;height:70px">
+        <div id="targetBody" style="position:absolute;inset:0">
+          <img src="assets/shield_1.png" alt="Level 8 shield" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 4px 0 rgba(0,0,0,0.5)) drop-shadow(0 0 8px rgba(46,230,232,0.7))">
+          <span class="num" style="font-size:21px;color:#1E1A16">8</span>
+        </div>
+      </div>
+    </div>
+    <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,7,0.9) 0%,rgba(5,7,7,0.7) 35%,rgba(5,7,7,0.3) 70%,rgba(5,7,7,0) 100%)"></div>
+    <div id="sunWrap" style="position:absolute;left:150px;top:20px;width:100px;height:100px;transform-origin:50px 50px">
+      <div id="sunFx"></div>
+      <svg aria-hidden="true" width="100" height="100" viewBox="0 0 100 100" style="position:absolute;inset:0;overflow:visible">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#0E0D0C" stroke-opacity="0.8" stroke-width="8"></circle>
+        <circle id="ringProg" cx="50" cy="50" r="46" fill="none" stroke="#FAC43C" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="43.75 100" transform="rotate(-90 50 50)" style="filter:drop-shadow(0 0 4px rgba(250,196,60,0.9))"></circle>
+      </svg>
+      <div id="sun" role="img" aria-label="Sun pieces: 7 of 16" style="position:absolute;left:12px;top:10px;width:76px;height:80px;filter:drop-shadow(0 3px 0 rgba(0,0,0,0.55)) drop-shadow(0 0 8px rgba(250,196,60,0.85))">
+        <img src="assets/base.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+        <img src="assets/p01.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p02.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p03.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p04.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p05.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p06.png" alt="" style="position:absolute;inset:0;width:100%;height:100%"><img src="assets/p07.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+      </div>
+    </div>
+    <div id="badge" style="position:absolute;left:160px;top:122px;width:80px;height:24px;transform-origin:50% 50%">
+      <span id="count" style="position:absolute;inset:0;text-align:center;font-weight:700;font-size:20px;line-height:1;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.6),0 0 8px rgba(0,0,0,0.6)">7/16</span>
+    </div>
+    <div role="img" aria-label="Coins: 1,250" style="position:absolute;left:8px;top:26px;width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#FFFFFF;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,0.55),0 0 8px rgba(0,0,0,0.5)"><span style="font-size:16px;line-height:1;letter-spacing:.5px">COINS</span><span style="font-size:46px;line-height:1">1250</span></div>
+    <div role="img" aria-label="Lives: 5" style="position:absolute;right:8px;top:26px;width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#FFFFFF;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,0.55),0 0 8px rgba(0,0,0,0.5)"><span style="font-size:16px;line-height:1;letter-spacing:.5px">LIVES</span><span style="font-size:46px;line-height:1">5</span></div>
+    <div id="fxLayer" style="position:absolute;inset:0;pointer-events:none"></div>
+    <button id="replay" class="btn-reset fade" type="button" style="position:absolute;left:95px;bottom:40px;width:200px;height:56px;border-radius:28px;background:#0E0D0C;border:2.5px solid #FFFFFF;color:#FFFFFF;font-family:Norse,serif;font-weight:700;font-size:22px;padding-top:3px">REPLAY</button>
+  </section>
+</div>
+<script>
+const ARROW = 'assets/arrow_new_down.png';
+const CHUNK = 'assets/A_sun_chunk.png';
+const PIECE8 = 'assets/p08.png';
+const $ = (id) => document.getElementById(id);
+let timers = [], ctx = null, soundOn = true;
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const clear = () => { timers.forEach(clearTimeout); timers = []; };
+function audio() {
+  if (!soundOn) return null;
+  try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch (e) { return null; }
+}
+function playHit(k) {
+  const c = audio(); if (!c) return; const t = c.currentTime;
+  const len = Math.floor(c.sampleRate * 0.12), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const n = c.createBufferSource(); n.buffer = buf; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+  const ng = c.createGain(); ng.gain.value = 0.9; n.connect(lp).connect(ng).connect(c.destination); n.start(t);
+  const b = c.createOscillator(), bg = c.createGain(); b.type = 'sine'; b.frequency.setValueAtTime(170, t); b.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+  bg.gain.setValueAtTime(0.9, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.2); b.connect(bg).connect(c.destination); b.start(t); b.stop(t + 0.22);
+  const notes = [659, 784, 988];
+  [1, 1.5].forEach((mul, j) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = notes[k - 1] * mul;
+    g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.exponentialRampToValueAtTime(j ? 0.08 : 0.22, t + 0.06); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g).connect(c.destination); o.start(t + 0.04); o.stop(t + 0.55); });
+}
+function playChord(notes, step, peak, dur) {
+  const c = audio(); if (!c) return; const t = c.currentTime;
+  notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; const s = t + i * step;
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(peak, s + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + dur);
+    o.connect(g).connect(c.destination); o.start(s); o.stop(s + dur + 0.1); });
+}
+function playWhoosh() {
+  const c = audio(); if (!c) return; const t = c.currentTime, len = Math.floor(c.sampleRate * 0.8);
+  const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+  const s = c.createBufferSource(); s.buffer = buf; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+  bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.8);
+  const g = c.createGain(); g.gain.value = 0.25; s.connect(bp).connect(g).connect(c.destination); s.start(t);
+}
+const AR = [{ left: 36.7, top: -51, rot: 0 }, { left: 16.7, top: -43, rot: -38 }, { left: 56.7, top: -43, rot: 38 }];
+function hit(k) {
+  const a = AR[k - 1], target = $('target');
+  const el = document.createElement('span'); el.className = 'arrowIn added';
+  el.style.left = a.left + '%'; el.style.top = a.top + '%'; el.style.transform = 'rotate(' + a.rot + 'deg)';
+  el.innerHTML = '<span class="q quiver"><span class="clip"><img class="fly" alt="" src="' + ARROW + '"></span></span>';
+  target.appendChild(el);
+  const pop = document.createElement('span'); pop.className = 'pop added'; pop.textContent = '+' + k;
+  pop.setAttribute('aria-hidden', 'true');
+  pop.style.cssText = 'position:absolute;left:50%;top:-60%;font-family:Norse,serif;font-weight:700;font-size:20px;color:#FAC43C;text-shadow:0 2px 0 #2A1A10,0 0 8px rgba(250,196,60,0.8);white-space:nowrap';
+  target.appendChild(pop);
+  const body = $('targetBody'); body.style.animation = 'none'; void body.offsetWidth; body.style.animation = 'hit' + k + ' 0.45s 0.26s ease-out both';
+  later(260, () => playHit(k));
+}
+function start() {
+  clear(); audio();
+  $('victory').style.display = 'none'; $('map').style.display = 'block'; $('replay').style.display = 'none';
+  later(250, () => { $('camera').style.transform = 'scale(1.55)'; });
+  [1, 2, 3].forEach((k) => later(900 + (k - 1) * 650, () => hit(k)));
+  const T = 900 + 3 * 650 + 200;
+  later(T, () => {
+    playChord([784, 988, 1175, 1568], 0.08, 0.18, 0.6);
+  });
+  later(T + 500, () => {
+    $('camera').style.transform = 'scale(1)';
+    const c = document.createElement('img'); c.className = 'flytosun added'; c.src = CHUNK; c.alt = '';
+    c.style.cssText = 'position:absolute;left:185px;top:55px;width:30px;height:31px;filter:drop-shadow(0 0 8px rgba(250,196,60,1)) drop-shadow(0 0 3px #FFFFFF)';
+    $('fxLayer').appendChild(c); playWhoosh();
+    later(900, () => c.remove());
+  });
+  later(T + 1400, () => {
+    const sw = $('sunWrap'); sw.classList.remove('sungrow'); void sw.offsetWidth; sw.classList.add('sungrow');
+    $('sunFx').innerHTML = '<span aria-hidden="true" class="sunglow" style="position:absolute;left:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,0.95) 0%,rgba(250,196,60,0.55) 35%,rgba(250,196,60,0) 68%);mix-blend-mode:screen"></span>';
+    const p = document.createElement('img'); p.className = 'slowfade added'; p.src = PIECE8; p.alt = ''; p.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    $('sun').appendChild(p); $('sun').setAttribute('aria-label', 'Sun pieces: 8 of 16');
+    $('ringProg').setAttribute('stroke-dasharray', '50 100');
+    const b = $('badge'); b.classList.remove('badgepop'); void b.offsetWidth; b.classList.add('badgepop'); $('count').textContent = '8/16';
+    const plus = document.createElement('span'); plus.className = 'plusup added'; plus.textContent = '+1'; plus.setAttribute('aria-hidden', 'true');
+    plus.style.cssText = 'position:absolute;left:265px;top:57px;font-family:Norse,serif;font-weight:700;font-size:26px;color:#FAC43C;text-shadow:0 2px 0 #2A1A10,0 0 10px rgba(250,196,60,0.9);white-space:nowrap';
+    $('fxLayer').appendChild(plus);
+    playChord([523, 659, 784, 1047, 1319], 0.06, 0.16, 1.1);
+  });
+  later(T + 3000, () => { $('replay').style.display = 'block'; });
+}
+function playThud() {
+  const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+  g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.32);
+}
+function playTick(i) {
+  const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = [880, 988, 1175][i];
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.2);
+}
+function playHoof(k) {
+  const c = audio(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+  o.type = 'square'; o.frequency.setValueAtTime(k % 2 ? 150 : 120, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.06);
+  f.type = 'lowpass'; f.frequency.value = 600;
+  const v = 0.13 * Math.pow(1 - k / 17, 1.3) + 0.02;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(f).connect(g).connect(c.destination); o.start(t); o.stop(t + 0.1);
+}
+function showVictory() {
+  clear(); audio();
+  const v = $('victory'); const fresh = v.cloneNode(true); v.replaceWith(fresh);   // restart every entrance animation
+  $('continue').addEventListener('click', start);
+  $('intro').style.display = 'none'; $('map').style.display = 'none'; fresh.style.display = 'block';
+  $('back').addEventListener('click', showVictory);
+  later(420, () => { playThud(); playChord([523, 659, 784, 1047, 1319], 0.06, 0.16, 1.1); });
+  later(2100, playThud);
+  [2350, 2500, 2650].forEach((ms, i) => later(ms + 120, () => playTick(i)));
+  let tt = 2950; for (let k = 0; k < 16; k++) { const kk = k; later(tt, () => playHoof(kk)); tt += 95 + k * 6; }
+}
+function reset() {
+  clear();
+  document.querySelectorAll('.added').forEach((n) => n.remove());
+  $('sunFx').innerHTML = ''; $('sunWrap').classList.remove('sungrow'); $('badge').classList.remove('badgepop');
+  $('ringProg').setAttribute('stroke-dasharray', '43.75 100'); $('count').textContent = '7/16'; $('sun').setAttribute('aria-label', 'Sun pieces: 7 of 16');
+  $('targetBody').style.animation = 'none'; $('camera').style.transform = 'scale(1)';
+  showVictory();
+}
+$('start').addEventListener('click', showVictory);
+$('replay').addEventListener('click', reset);
+$('soundToggle').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); });
+</script>
+</body>
+</html>
