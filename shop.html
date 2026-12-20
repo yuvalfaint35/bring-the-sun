@@ -18,8 +18,7 @@ button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;
 button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
 /* parchment card: Yuval's victory board as a 9-slice */
-.parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;
-  filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 8px 14px rgba(0,0,0,.35));color:#2E4744}
+.parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;color:#2E4744}
 /* dark button with white border — as NEXT LEVEL */
 .dark{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;font-weight:700;line-height:1;transition:transform .12s}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
@@ -42,6 +41,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   font-size:17px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .badge.on{opacity:1;transform:scale(1)}
 .locked{filter:grayscale(1) brightness(.62)}
+.card .icon img.zero{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.35));transition:filter .35s}
 .locked .buy{color:#b7bcbc;cursor:default;font-size:13px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
 
@@ -83,6 +83,8 @@ nav a.play .t{font-size:17px;color:#E7DEB3}
 @keyframes chestBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
 @keyframes shine{0%{transform:translateX(-30px) skewX(-18deg);opacity:0}10%{opacity:1}55%{transform:translateX(130px) skewX(-18deg);opacity:1}60%,100%{transform:translateX(130px) skewX(-18deg);opacity:0}}
 .bump{animation:bump .35s ease-out}
+@keyframes cardBump{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}}
+.card.bump,#starter.bump{animation:cardBump .4s ease-out}
 .shake{animation:shake .4s ease-out}
 .glow{animation:glowCard .9s ease-out}
 @media (prefers-reduced-motion:reduce){#chest,.shinebar{animation:none!important}}
@@ -197,7 +199,7 @@ $('coinPacks').innerHTML = COIN_PACKS.map((p) =>
 
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#1d2222" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2" fill="#1d2222"/><circle cx="12" cy="16" r="1.6" fill="#9aa"/></svg>';
 $('boosters').innerHTML = BOOSTERS.map((b) =>
-  '<div class="card parch' + (b.locked ? ' locked' : '') + '" id="card-' + b.id + '"><span class="icon"><img src="' + b.img + '" alt="">' + (b.locked ? LOCK : '') + '</span>' +
+  '<div class="card parch' + (b.locked ? ' locked' : '') + '" id="card-' + b.id + '"><span class="icon"><img' + (b.locked ? '' : ' class="zero" id="icon-' + b.id + '"') + ' src="' + b.img + '" alt="">' + (b.locked ? LOCK : '') + '</span>' +
   '<span class="name">' + b.name + '</span>' +
   (b.locked
     ? '<button class="dark buy" disabled aria-label="Locked until level ' + b.locked + '">LEVEL ' + b.locked + '</button>'
@@ -265,23 +267,23 @@ function ask(id) {
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
 function bumpBadge(id, add) {
-  owned[id] = (owned[id] || 0) + add; const el = $('badge-' + id); el.textContent = owned[id]; el.classList.add('on'); roughen(el, { r: 15, amp: 1.2, sw: 2.4 }); again(el, 'bump');
+  owned[id] = (owned[id] || 0) + add; const el = $('badge-' + id); el.textContent = owned[id]; el.classList.add('on'); roughen(el, { r: 15, amp: 1.2, sw: 2.4 }); again(el, 'bump'); $('icon-' + id).classList.toggle('zero', owned[id] === 0);
 }
 function doBuy(id) {
   const card = id === 'starter' ? $('starter') : $('card-' + id);
   const p = COIN_PACKS.find((x) => x.id === id), b = BOOSTERS.find((x) => x.id === id);
-  again(card, 'glow'); sparks(...center(card), 14);
+  again(card, 'bump');
   if (id === 'starter') {
     playChord();
     flyBags(card, $('coins'), 8, () => countTo(coins + 1000, 900));
-    setTimeout(() => ['hammer', 'spear', 'chain'].forEach((k, i) => setTimeout(() => { bumpBadge(k, 3); sparks(...center($('card-' + k)), 8); playCoin(i); }, i * 160)), 900);
+    setTimeout(() => ['hammer', 'spear', 'chain'].forEach((k, i) => setTimeout(() => { bumpBadge(k, 3); again($('card-' + k), 'bump'); playCoin(i); }, i * 160)), 900);
     toast('STARTER PACK ADDED');
   } else if (p) {
     playChord();
     flyBags(card, $('coins'), 3 + p.bags * 2, () => countTo(coins + p.amt, 800));
     toast('+' + p.amt.toLocaleString('en-US') + ' COINS');
   } else {
-    flyBags($('coins'), card, 3, () => { bumpBadge(id, 1); sparks(...center(card), 10); });
+    bumpBadge(id, 1);
     countTo(coins - b.cost, 600); playCoin(0);
     toast(b.name + ' +1');
   }
