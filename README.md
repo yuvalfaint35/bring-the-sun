@@ -12,7 +12,7 @@ Use the pause menu or the arrow on either result to return to the map.
 
 `levels.js` defines moves, rune type, target count and bear positions for each level.
 `campaign.js` connects the river map to `board.html`, `board.js` and `board.css`.
-Open `board.html#won` or `board.html#failed` directly to preview the two results without changing map progress.
+Open `board.html#won`, `board.html#failed` or `board.html#shuffle` directly to preview the two results or an automatic shuffle without changing map progress.
 
 ## מה יש כאן
 

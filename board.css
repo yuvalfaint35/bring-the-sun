@@ -70,8 +70,15 @@
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
 #menu:not([hidden]) {position:absolute;inset:0;display:grid;align-content:center;justify-content:center;gap:14px;background:#03100ee0}
-#menu button {font:700 25px Norse;color:#ffe6ac;background:#193731;border:1px solid #c5a465;border-radius:10px;padding:12px;width:210px;cursor:pointer}
-#menu button:hover {background:#30564c}
+#menu button {
+  position:relative;isolation:isolate;width:210px;height:51px;padding:0;
+  font:700 25px/1 Norse;color:white;background:transparent;border:0;
+  cursor:pointer;transition:transform .12s,filter .12s;
+}
+#menu .rb {position:absolute;left:-4px;top:-4px;z-index:-1;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 0 #0006)}
+#menu button:hover {filter:brightness(1.28);transform:translateY(-2px)}
+#menu button:active {transform:translateY(2px) scale(.97)}
+#menu button:focus-visible {outline:2px solid #fac43c;outline-offset:5px}
 #menu,#pause {z-index:20}
 @font-face{font-family:Norse;src:url(assets/Norse-Bold.otf)}
 .slot {cursor:pointer}
@@ -133,10 +140,26 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
   100% {opacity:1;transform:none}
 }
 #outcome button {position:absolute;cursor:pointer;background:transparent;border:0;border-radius:10px}
-#outcome button:hover {background-color:#ffefbe24;box-shadow:0 0 12px #fff2bf6b}
+#outcome button:enabled:hover {box-shadow:0 0 12px #fff2bf6b}
 #outcome button:active {box-shadow:inset 0 3px 10px #2d160b78}
 #outcome #extra {left:70px;top:515px;width:116px;height:88px}
-#outcome #extra:disabled {cursor:default;opacity:.52;box-shadow:none}
+/* Move the original symbols on Frame 111 without moving either label. */
+#extra span,#retry span {position:absolute;pointer-events:none;background-image:url(assets/failed.png)}
+#extra span {left:31px;top:44px;width:29px;height:29px;background-position:-101px -559px}
+#extra:enabled::before {content:"";position:absolute;left:30px;top:44px;width:31px;height:30px;background:#13201f}
+#extra:disabled span {display:none}
+#retry span {left:45px;top:46px;width:27px;height:27px;background-position:-250px -561px}
+#retry::before {content:"";position:absolute;left:45px;top:46px;width:27px;height:27px;background:#cda373}
+@media (prefers-reduced-motion:no-preference) {
+  #extra:enabled span {animation:invite 3.2s 1s ease-in-out infinite}
+}
+@keyframes invite {
+  0%,24%,100% {transform:none}
+  5% {transform:translateX(1.5px) rotate(9deg)}
+  10% {transform:translateX(-1.5px) rotate(-9deg)}
+  15% {transform:translateX(1px) rotate(6deg)}
+  20% {transform:translateX(-.5px) rotate(-4deg)}
+}
 #retry {left:205px;top:515px;width:115px;height:88px}
 #scores {position:absolute;top:363px;left:78px;width:228px;height:147px;display:flex;align-items:center;justify-content:center;gap:43px;isolation:isolate}
 .score {text-align:center;color:#273733;font:23px/28px NorseText}
@@ -153,13 +176,13 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 }
 
 .slot.bear .rune {background-size:40px auto}
-.goal:after,.score i {content:"";display:block;margin:auto;background:url(assets/board/bear.png) center/contain no-repeat;filter:drop-shadow(0 2px 2px #29180866)}
-.goal:after {width:41px;height:43px}
+.goal-icon,.score i {content:"";display:block;margin:auto;background:url(assets/board/bear.png) center/contain no-repeat;filter:drop-shadow(0 2px 2px #29180866)}
+.goal-icon {width:41px;height:43px}
 .score i {width:52px;height:55px;margin-bottom:5px}
 .score.incomplete i {filter:grayscale(1) drop-shadow(0 2px 2px #29180866)}
 
 #victoryFrame {position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30}
-#runeGoal:after,.score .target {background-image:var(--target)}
+#runeGoal .goal-icon,.score .target {background-image:var(--target)}
 #runeGoal {--glow:var(--target-color)}
 /* Replace only the printed sample results on Frame 111. */
 #scores:before {
@@ -171,3 +194,6 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 #outcome #extra:disabled {background:#16222099;cursor:default;opacity:1}
 #game {font-family:Norse,serif}
 .slot.moving {cursor:default}
+
+#hud.dealing .goal {visibility:hidden}
+.goal-icon {transform-origin:center}

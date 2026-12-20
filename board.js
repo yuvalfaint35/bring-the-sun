@@ -15,7 +15,7 @@ function fitBoard(){
 }
 addEventListener('resize',fitBoard);
 
-function dropStones(){
+function dropStones(previewShuffle=false){
   cells.replaceChildren();
   const columns = Array.from({length:7},()=>[]);
   const types = rows.map(()=>[]);
@@ -32,7 +32,8 @@ function dropStones(){
       !(types[y][x-1]===t && types[y][x-2]===t) &&
       !(types[y-1]?.[x]===t && types[y-2]?.[x]===t) &&
       !(types[y][x-1]===t && types[y-1]?.[x]===t && types[y-1]?.[x-1]===t));
-    const type = cell==='b'?5:options[Math.floor(Math.random()*options.length)];
+    const rune=previewShuffle?(x+2*y)%5:options[Math.floor(Math.random()*options.length)];
+    const type=cell==='b'?5:rune;
     types[y][x]=type;
     const stone=document.createElement('div');
     stone.className='rune';
@@ -117,9 +118,23 @@ function displayResult(visible,won=false){
     extra.disabled=usedExtra;
   }
 }
-retry.onclick=()=>startRound();
+retry.onclick=async()=>{
+  if(retry.disabled || outcome.hidden) return;
+  retry.disabled=true;
+  extra.disabled=true;
+  if(!reduced){
+    const spin=retry.querySelector('span').animate([
+      {transform:'rotate(0deg)'},{transform:'rotate(-12deg)',offset:.2},
+      {transform:'rotate(125deg)'}
+    ],{duration:330,easing:'ease-in-out',fill:'forwards'});
+    await spin.finished.catch(()=>{});
+    spin.cancel();
+  }
+  retry.disabled=false;
+  startRound();
+};
 extra.onclick=()=>{
-  if(usedExtra || outcome.hidden) return;
+  if(usedExtra || retry.disabled || outcome.hidden) return;
   usedExtra=true;
   lives++;
   notifyMap('state');
@@ -127,9 +142,8 @@ extra.onclick=()=>{
   ended=false;
   displayResult(false);
   updatePanel();
-  ensurePlayable();
   busy=false;
-  resetHint();
+  return ensurePlayable().catch(handleCancel);
 };
 function updatePanel(){
   const scores=Object.fromEntries(currentGoals().map(g=>[g.id,g.count+'/'+g.target]));
@@ -190,22 +204,22 @@ function finishRound(){
   resultSound(won);
   return true;
 }
-function runLengths(){
+function runLengths(board=grid){
   const hits=new Set();
-  for(const a of grid){
+  for(const a of board){
     if(!available(a) || a.type>=5) continue;
     const pos=a.y*7+a.x;
     if(a.x<6 && a.y<6){
-      const square=[a,grid[pos+1],grid[pos+7],grid[pos+8]];
+      const square=[a,board[pos+1],board[pos+7],board[pos+8]];
       if(square.every(p=>available(p) && p.type===a.type)){
         square.forEach(p=>hits.add(p));
       }
     }
     for(const step of [1,7]){
       const line=[a];
-      for(let i=pos+step;available(grid[i]) && grid[i].type===a.type;i+=step){
-        if(step===1 && grid[i].y!==a.y) break;
-        line.push(grid[i]);
+      for(let i=pos+step;available(board[i]) && board[i].type===a.type;i+=step){
+        if(step===1 && board[i].y!==a.y) break;
+        line.push(board[i]);
       }
       if(line.length>=3) line.forEach(s=>hits.add(s));
     }
@@ -213,14 +227,14 @@ function runLengths(){
   return [...hits];
 }
 function exchange(a,b){[a.type,b.type]=[b.type,a.type]}
-function* validMoves(){
-  for(const [i,a] of grid.entries()){
+function* validMoves(board=grid){
+  for(const [i,a] of board.entries()){
     if(!available(a)) continue;
     for(const step of [1,7]){
-      const b=grid[i+step];
+      const b=board[i+step];
       if(!available(b) || a.type===b.type || (step===1 && a.y!==b.y)) continue;
       exchange(a,b);
-      const hits=runLengths();
+      const hits=runLengths(board);
       exchange(a,b);
       // Point from the rune toward the cell where it completes a line or square.
       if(hits.includes(b)) yield [a,b];
@@ -228,7 +242,7 @@ function* validMoves(){
     }
   }
 }
-function possible(){return !validMoves().next().done}
+function possible(board=grid){return !validMoves(board).next().done}
 
 const hintDelay=3000;
 let hintTimer,hintAnimation;
@@ -408,8 +422,7 @@ function advance(){
       choose();
       drag=null;
     }else{
-      ensurePlayable();
-      resetHint();
+      return ensurePlayable();
     }
   }
   return Promise.all(work);
@@ -446,14 +459,60 @@ async function swap(a,b){
     await clearHits(hits);
   });
 }
-function ensurePlayable(){
-  while(runLengths().length || !possible()){
-    choose();drag=null;
-    for(const p of grid) if(p && p.type!==5){
-      p.type=Math.floor(Math.random()*5);
-      paint(p);
+// Test permutations on a copy. The source positions also define the flight
+// paths, so every stone that leaves a slot lands in exactly one other slot.
+async function shuffledBoard(round){
+  const trial=round.map(a=>({x:a.x,y:a.y,type:a.type,source:a}));
+  const runes=trial.filter(a=>a.type!==5);
+  const sources=runes.map(a=>a.source);
+  for(let attempt=1;;attempt++){
+    for(let i=sources.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [sources[i],sources[j]]=[sources[j],sources[i]];
+    }
+    runes.forEach((a,i)=>{
+      a.source=sources[i];
+      a.type=a.source.type;
+    });
+    if(!runLengths(trial).length && possible(trial)) return runes;
+    // Keep pause/restart responsive even for unusual colour distributions.
+    if(attempt%100===0){
+      await new Promise(requestAnimationFrame);
+      if(round!==grid) throw cancelled;
     }
   }
+}
+async function ensurePlayable(){
+  if(possible()){resetHint();return;}
+  const round=grid;
+  busy=true;
+  drag=null;
+  choose();
+  const layout=await shuffledBoard(round);
+  if(round!==grid) return;
+  // Paint each destination and animate from its old position through a spiral.
+  const flights=layout.map(({x,y,type,source})=>{
+    const dest=round[y*7+x];
+    dest.type=type;
+    paint(dest);
+    if(reduced) return;
+    const angle=Math.atan2(source.y-3,source.x-3);
+    const radius=22+Math.hypot(source.x-3,source.y-3)*12;
+    const arc=(turn,scale)=>move((3-x)*49+radius*Math.cos(angle+turn),
+      (3-y)*49+radius*Math.sin(angle+turn))+' scale('+scale+') rotate('+turn*12+'deg)';
+    return animate(dest.stone,[
+      {transform:move((source.x-x)*49,(source.y-y)*49),easing:'ease-in-out'},
+      {transform:arc(.7,.76),offset:.32},
+      {transform:arc(1.65,.66),offset:.46,filter:'brightness(1.4)'},
+      {transform:arc(2.65,.75),offset:.6,easing:'ease-out'},
+      {transform:'scale(1.06)',offset:.92},
+      {transform:'none'}
+    ],980);
+  });
+  await Promise.all(flights);
+  if(round!==grid) return;
+  busy=false;
+  resetHint();
 }
 const hammer=document.getElementById('hammer');
 let charges=3, armed=false;
@@ -548,8 +607,37 @@ cells.onpointerup=e=>{
   else choose(a);
 };
 const moveDisplay=document.getElementById('moves');
+const hud=document.getElementById('hud');
 function roundAnimations(){
-  return [...cells.getAnimations({subtree:true}), ...moveDisplay.getAnimations({subtree:true})];
+  return [...cells.getAnimations({subtree:true}), ...hud.getAnimations({subtree:true})];
+}
+function revealGoals(){
+  hud.classList.remove('dealing');
+  if(reduced) return;
+  const animations=[];
+  for(const [index,id] of ['bearGoal','runeGoal'].entries()){
+    const goal=document.getElementById(id);
+    const icon=goal.querySelector('.goal-icon');
+    const side=index===0?-1:1;
+    const color=index===0?'#ff2536':glyphs[config.rune][0];
+    const glow=(radius,light)=>'brightness('+light+') drop-shadow(0 0 2px '+color+') drop-shadow(0 0 '+radius+'px '+color+')';
+    const pose=(x,y,size,tilt)=>move(side*x,y)+' scale('+size+') rotate('+side*tilt+'deg)';
+    const delay=index*105;
+    animations.push(icon.animate([
+      {transform:pose(4,126,.24,14),opacity:0,easing:'ease-out'},
+      {transform:pose(30,89,1.85,4),opacity:1,filter:glow(9,1.24),offset:.21},
+      {transform:pose(27,94,1.64,0),filter:glow(5,1.03),offset:.34},
+      {transform:pose(27,90,1.76,0),filter:glow(10,1.38),offset:.53,easing:'ease-in-out'},
+      {transform:pose(-1,-4,.95,0),filter:glow(4,1.15),offset:.84},
+      {transform:pose(0,2,1.08,0),offset:.92},
+      {transform:'none',filter:'drop-shadow(0 2px 2px #29180866)'}
+    ],{duration:1280,delay,fill:'backwards'}));
+    for(const item of goal.querySelectorAll('output,.track')){
+      animations.push(item.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+        {duration:280,delay:delay+875,fill:'backwards',easing:'ease-out'}));
+    }
+  }
+  return Promise.allSettled(animations.map(a=>a.finished));
 }
 async function countUp(round){
   if(!reduced){
@@ -579,6 +667,9 @@ function pauseBoard(paused){
   if(ended) return;
   drag=null;
   menu.hidden=!paused;
+  if(paused) menu.querySelectorAll('button').forEach(button=>{
+    if(!button.querySelector('.rb')) roughen(button);
+  });
   resetHint();
   for(const a of roundAnimations()) paused?a.pause():a.play();
 }
@@ -588,6 +679,7 @@ document.getElementById('again').onclick=()=>startRound();
 addEventListener('keydown',e=>{if(e.key==='Escape') pauseBoard(menu.hidden)});
 function startRound(preview=false){
   for(const animation of roundAnimations()) animation.cancel();
+  hud.classList.add("dealing");
   cells.classList.remove("landed");
   moveDisplay.value="0";
   if(!lives){lives=4;notifyMap('state')}
@@ -607,10 +699,13 @@ function startRound(preview=false){
   document.getElementById('again').textContent='Restart';
   document.getElementById('result').textContent='Paused';
   updatePanel();
-  do {grid=[];dropStones()} while(!possible());
+  const previewShuffle=preview==='shuffle';
+  do {grid=[];dropStones(previewShuffle)} while(!previewShuffle && !possible());
   const round=grid;
   const landing=Promise.allSettled(cells.getAnimations({subtree:true}).map(a=>a.finished)).then(()=>{
-    if(grid===round) cells.classList.add("landed");
+    if(grid!==round) return;
+    cells.classList.add("landed");
+    return revealGoals();
   });
   Promise.allSettled([countUp(round),landing]).then(()=>{
     if(grid!==round) return;
@@ -626,7 +721,26 @@ function startRound(preview=false){
         paint(a);
       }
       finishRound();
-    }else {busy=false;resetHint();}
+    }else {
+      busy=false;
+      if(preview==='goals' && !reduced){
+        // Standalone preview repeats until the first interaction.
+        const replay=setTimeout(()=>{
+          removeEventListener('pointerdown',stop);
+          removeEventListener('keydown',stop);
+          if(grid===round && menu.hidden) startRound('goals');
+        },2000);
+        function stop(){
+          clearTimeout(replay);
+          removeEventListener('pointerdown',stop);
+          removeEventListener('keydown',stop);
+        }
+        addEventListener('pointerdown',stop);
+        addEventListener('keydown',stop);
+      }
+      if(previewShuffle) advance().catch(handleCancel);
+      else resetHint();
+    }
   });
 }
 fitBoard();

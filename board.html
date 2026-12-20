@@ -7,10 +7,10 @@
 <div id="playfield">
 <div class="mist" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="cells"></div>
-<header aria-live="polite">
+<header id="hud" class="dealing" aria-live="polite">
 <div>Moves<output id="moves"></output></div>
-<div class="goal" id="bearGoal"><output id="bears"></output><div class="track"><i></i></div></div>
-<div class="goal" id="runeGoal"><output id="runes"></output><div class="track"><i></i></div></div>
+<div class="goal" id="bearGoal"><output id="bears"></output><div class="track"><i></i></div><span class="goal-icon" aria-hidden="true"></span></div>
+<div class="goal" id="runeGoal"><output id="runes"></output><div class="track"><i></i></div><span class="goal-icon" aria-hidden="true"></span></div>
 <div>Lives<output id="lives"></output></div>
 </header>
 <button id="hammer" aria-label="Hammer" aria-pressed="false"><span>3</span></button>
@@ -20,8 +20,8 @@
 <section id="outcome" hidden role="dialog" aria-modal="true" aria-label="Level failed">
   <div id="tablet">
     <div id="scores"></div>
-    <button id="extra" aria-label="Extra move +1"></button>
-    <button id="retry" aria-label="Try again"></button>
+    <button id="extra" aria-label="Extra move +1"><span aria-hidden="true"></span></button>
+    <button id="retry" aria-label="Try again"><span aria-hidden="true"></span></button>
   </div>
 </section>
 
@@ -29,4 +29,5 @@
 <button id="review" hidden aria-label="Back to map"></button>
 </div></section>
 <script src="levels.js"></script>
+<script src="button-outline.js"></script>
 <script src="board.js"></script>

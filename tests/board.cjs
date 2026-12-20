@@ -15,7 +15,7 @@ const document = {
 };
 const context=vm.createContext({
   document,window:{},parent:{postMessage(){}},location:{search:'?level=8'},
-  innerWidth:384,innerHeight:862,matchMedia:()=>({matches:true}),
+  innerWidth:384,innerHeight:862,matchMedia:()=>({matches:process.argv.includes("--reduced")}),
   addEventListener(){},setTimeout(){},clearTimeout(){},URLSearchParams,assert,setImmediate
 });
 const run=code=>vm.runInContext(code,context);
@@ -29,6 +29,56 @@ run(`(async()=>{
     assert.equal(runLengths().length,0);
     startRound();
     await tick();
+  }
+  // This pattern has no legal swaps, even when squares are allowed.
+  const deadBoard=()=>grid.forEach(p=>{
+    p.type=rows[p.y][p.x]==='b'?5:(p.x+2*p.y)%5;
+    paint(p);
+  });
+  const inventory=()=>grid.map(p=>p.type).sort().join();
+  const bearSlots=()=>grid.filter(p=>p.type===5).map(p=>p.y*7+p.x);
+  const counters=()=>[moves,lives,runes,collected,charges];
+  for(let i=0;i<20;i++){
+    deadBoard();
+    assert.equal(runLengths().length,0);
+    assert(!possible());
+    const original=inventory(),bears=bearSlots(),before=counters();
+    const mixing=advance();
+    assert(!canPlay());
+    await mixing;
+    assert(canPlay());
+    assert.equal(inventory(),original);
+    assert.deepEqual(bearSlots(),bears);
+    assert.deepEqual(counters(),before);
+    assert.equal(runLengths().length,0);
+    assert(possible());
+    const ready=grid.map(a=>a.type);
+    await advance();
+    assert.deepEqual(grid.map(a=>a.type),ready);
+  }
+  if(!reduced){
+    deadBoard();
+    // Suspend all shuffle flights, then restart before they land.
+    const land=[];
+    grid.forEach(p=>{
+      p.stone.animate=(frames,options)=>{
+        assert.equal(options.duration,980);
+        assert.notEqual(p.type,5);
+        assert.equal(frames.at(-1).transform,'none');
+        return {finished:new Promise(resolve=>land.push(resolve))};
+      };
+    });
+    const mixing=advance().catch(handleCancel);
+    while(!land.length) await tick();
+    assert.equal(land.length,grid.filter(p=>p.type!==5).length);
+    assert(busy);
+    startRound();
+    const restarted=grid.map(a=>a.type);
+    land.forEach(resolve=>resolve());
+    await mixing;
+    await tick();
+    assert.deepEqual(grid.map(a=>a.type),restarted);
+    assert(canPlay());
   }
   // Use bears as blockers to isolate a square and an overlapping row.
   const clear=()=>grid.forEach(a=>a.type=5);
@@ -75,14 +125,22 @@ run(`(async()=>{
   assert.equal(moves,0);
   assert.equal(lives,3);
   assert(ended && !outcome.hidden);
-  extra.onclick();
+  deadBoard();
+  await extra.onclick();
+  assert(possible());
   assert.equal(moves,1);
   assert.equal(lives,4);
   assert(!ended);
+  moves=0;
+  finishRound();
+  await Promise.all([retry.onclick(),retry.onclick()]);
+  await tick();
+  assert(!retry.disabled && outcome.hidden && moves===moveLimit);
   setup();
+  moves=1;
   collected=3;runes=16;
   await swap(grid[22],grid[23]);
   assert(ended && !victoryFrame.hidden);
-  assert.equal(lives,4);
+  assert.equal(lives,3);
   assert.equal(moves,0);
 })()`).then(()=>console.log('Board tests passed')).catch(e=>{console.error(e);process.exitCode=1});
