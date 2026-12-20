@@ -35,7 +35,7 @@
 #lvPop .stat b{font-size:32px;line-height:1;display:flex;align-items:center;gap:6px}
 #lvPop .stat b img{width:30px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 #lvPop .boosts{display:flex;justify-content:center;gap:30px;margin:auto 0}
-#lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}
+#lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px}
 #lvPop .ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #lvPop .ring img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));transition:filter .2s}
 #lvPop .bst.zero .ring img{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
@@ -77,7 +77,7 @@
   <div class="panel">
     <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
     <h2 id="lvTitle">LEVEL ${level}</h2>
-    <div class="lbl">TARGET</div>
+    <div class="lbl" style="text-align:center">TARGET</div>
     <div class="target">
       <div class="goal" aria-label="${cfg.bears.length} bears"><img src="assets/board/bear.png" alt="">${cfg.bears.length}</div>
       <div class="goal" aria-label="${cfg.target} ${rune} runes"><img src="assets/board/${rune}.png" alt="" style="animation-delay:.12s">${cfg.target}</div>
