@@ -92,30 +92,23 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0.9) 0%, rgba(5,7,7,0.7) 35%, rgba(5,7,7,0.3) 70%, rgba(5,7,7,0) 100%)"></div>
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0) 0%, rgba(5,7,7,0.2) 12%, rgba(5,7,7,0.6) 28%, rgba(5,7,7,0.9) 42%, rgba(5,7,7,1) 55%, rgba(5,7,7,1) 100%)"></div>
 
-  <!-- HUD (Yuval's layout): coins left, sun in the middle, lives right — engraved labels, big white numbers -->
-  <div style="position: absolute; left: 0; right: 0; top: 0; height: 140px; pointer-events:none; color: #FFFFFF">
-    <!-- Coins -->
-    <div aria-label="Coins: 1,250" role="img" style="position: absolute; left: 8px; top: 26px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 8px rgba(0,0,0,0.5)">
-      <span style="font-size: 16px; line-height: 1; letter-spacing: 0.5px">COINS</span>
-      <span style="font-size: 46px; line-height: 1">1250</span>
+  <!-- HUD (Yuval's design): heart + lives left, sun stone in the middle with the count, coin + coins right -->
+  <div class="hud" style="position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events:none">
+    <style>
+      .hud .pill{position:absolute;top:34px;width:84px;height:41px;background:url(assets/hud_pill.png) 0 0/100% 100% no-repeat}
+      .hud .pill span{position:absolute;left:22px;right:10px;top:0;bottom:4px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:#141210}
+      .hud .ico{position:absolute;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+    </style>
+    <div role="img" aria-label="Lives: {{lives}}">
+      <div class="pill" style="left:42px"><span>{{lives}}</span></div>
+      <img class="ico" src="assets/hud_heart.png" alt="" style="left:14px;top:27px;width:52px;height:48px">
     </div>
-    <!-- Lives -->
-    <div aria-label="Lives: {{lives}}" role="img" style="position: absolute; right: 8px; top: 26px; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 8px rgba(0,0,0,0.5)">
-      <span style="font-size: 16px; line-height: 1; letter-spacing: 0.5px">LIVES</span>
-      <span style="font-size: 46px; line-height: 1">{{lives}}</span>
+    <div role="img" aria-label="Coins: 1,250">
+      <div class="pill" style="left:296px;width:84px"><span style="left:24px">1250</span></div>
+      <img class="ico" src="assets/hud_coin.png" alt="" style="left:268px;top:31px;width:52px;height:42px">
     </div>
-    <!-- Sun puzzle with depth, a progress ring around it, and the count below -->
-    <svg aria-hidden="true" width="100" height="100" viewBox="0 0 100 100" style="position: absolute; left: 150px; top: 20px; overflow: visible">
-      <circle cx="50" cy="50" r="46" fill="none" stroke="#0E0D0C" stroke-opacity="0.8" stroke-width="8"></circle>
-      <circle cx="50" cy="50" r="46" fill="none" stroke="#FAC43C" stroke-width="4.5" stroke-linecap="round" pathLength="100" stroke-dasharray="{{sunPct}} 100" transform="rotate(-90 50 50)" style="filter: drop-shadow(0 0 3px rgba(250,196,60,0.8))"></circle>
-    </svg>
-    <div role="img" aria-label="{{sunText}}" style="position: absolute; left: 162px; top: 30px; width: 76px; height: 80px; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.55)) drop-shadow(0 0 10px rgba(250,196,60,{{sunGlow}}))">
-      <img src="assets/base.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%">
-      <sc-for list="{{sunPieces}}" as="sp" hint-placeholder-count="7">
-        <img src="{{sp.src}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%">
-      </sc-for>
-    </div>
-    <span aria-hidden="true" style="position: absolute; left: 160px; top: 122px; width: 80px; text-align: center; font-size: 20px; line-height: 1; text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 8px rgba(0,0,0,0.6)">{{sunCount}}</span>
+    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))">
+    <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">{{sunCount}}</span>
   </div>
 
   <!-- Bottom navigation: shared tab bar (tabbar.js); JOURNEY is this screen, tapping it plays the current level -->
