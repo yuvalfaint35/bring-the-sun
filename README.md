@@ -2,22 +2,30 @@
 
 אב־טיפוס של משחק Match-3 בעולם נורדי: מפת שלבים לאורך הנהר, ומסך ניצחון עם חצים שנכנסים למגן וחתיכת שמש שמצטרפת לשמש.
 
-A Norse match-3 game prototype: a river level map and a victory sequence where arrows hit the level shield and a sun piece joins the sun.
+Open `index.html` to play. After the river animation, tap the current shield or press PLAY.
+Bring each bear to the bottom of its column and match the target rune.
+The map starts at level 8 with the first seven shields completed, as in the original design.
+The browser saves best scores, sun pieces and lives locally when storage is available.
+Use the pause menu or the arrow on either result to return to the map.
+
+`levels.js` defines moves, rune type, target count and bear positions for each level.
+`campaign.js` connects the river map to `board.html`, `board.js` and `board.css`.
+Open `board.html#won` or `board.html#failed` directly to preview the two results without changing map progress.
 
 ## מה יש כאן
 
 | קובץ | מה הוא |
 |---|---|
-| `index.html` | כל הזרימה: מפה ← PLAY ← ניצחון ← חצים ← BACK TO MAP |
+| `index.html` | מפה ← PLAY ← משחק ← ניצחון או הפסד ← המשך או חזרה למפה |
 | `level-map.html` | מפת השלבים לבד (חיצים במקלדת משנים שלב) |
 | `victory-animation.html` | אנימציית הניצחון והחצים לבד, עם TAP TO PLAY |
-| `victory-embed.html` | גרסת האנימציה ש-`index.html` טוען בתוכו (לא פותחים אותה ישירות) |
+| `victory-embed.html` | אנימציית הניצחון המקורית עם תוצאות השלב הנוכחי |
 | `assets/` | כל התמונות והפונטים (מגנים, שמש וחלקיה, כפתורי ניווט, רקע הנהר, מסך הניצחון, פונט Norse) |
 
 ## איך מריצים
 
 - **הכי פשוט:** פותחים את `index.html` בכרום. F11 למסך מלא.
-- **סאונד:** מתחיל אחרי לחיצה על PLAY (דפדפנים לא מנגנים בלי לחיצה).
+- **סאונד:** צליל בסיום המשחק לאחר אינטראקציה עם הלוח.
 - **עם שרת מקומי** (אם משהו לא נטען מהדיסק): בתיקייה מריצים `python3 -m http.server` ופותחים `http://localhost:8000`.
 
 ## איך עורכים

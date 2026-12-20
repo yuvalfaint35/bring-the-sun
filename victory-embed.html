@@ -127,6 +127,38 @@ body{background:#1b1f1f;display:flex;align-items:center;justify-content:center;f
 </style>
 <style>body{background:#0b0d0d!important;overflow:hidden}#soundToggle{display:none}#phone{transform-origin:center center;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #222}</style>
 <script>function __fit(){var p=document.getElementById('phone');if(p)p.style.transform='scale('+Math.min(innerHeight/880,innerWidth/430)+')';}addEventListener('resize',__fit);addEventListener('DOMContentLoaded',__fit);</script>
+<style>
+/* Live board mode keeps the original victory timeline over the frozen game. */
+.live-result body,.live-result #phone {background:transparent!important;box-shadow:none}
+.live-result #phone {flex:none;transform:scale(.9846)!important;border-radius:0}
+.live-result #back,.live-result #intro,.live-result #victory .fade>img:first-child,
+.live-result #victory .fade>div:nth-child(2) {display:none}
+.actual-goals {
+  position:absolute;left:42px;top:252px;width:243px;height:143px;
+  display:flex;align-items:center;justify-content:center;gap:43px;
+  color:#273733;font:23px/28px Norse;text-align:center;
+  background:url(assets/parchment_blank.png) -38px -197px / 320px 513px;
+  mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent),linear-gradient(transparent,black 4%,black 93%,transparent);
+  mask-composite:intersect;
+}
+.actual-goals img {display:block;width:52px;height:55px;object-fit:contain;margin:0 auto 5px;filter:drop-shadow(0 2px 2px #29180866)}
+.live-result #continue {visibility:hidden;animation:ready .01s 2.1s forwards}
+@keyframes ready {to{visibility:visible}}
+.live-result #continue:hover {background:#ffffff16}
+.live-result.final #continue {background:#142422;color:white;font:19px Norse;border:2px solid white}
+@media(prefers-reduced-motion:reduce){
+  .live-result #victory * {animation:none!important}
+  .live-result #victory #continue {visibility:visible}
+  .live-result .goldout,.live-result .shock,.live-result .spark,.live-result .flashw,.live-result .titleburst,.live-result .goldglow,.live-result .dust {display:none}
+  .live-result .darkin {opacity:1}
+}
+</style>
+<script src="levels.js"></script>
+<script>
+const resultLevel=Number(new URLSearchParams(location.search).get('result'));
+const liveResult=levels[resultLevel-1];
+if(liveResult) document.documentElement.classList.add('live-result');
+</script>
 </head>
 <body>
 <button id="soundToggle" type="button">Sound: on</button>
@@ -345,9 +377,9 @@ function playHoof(k) {
 function showVictory() {
   clear(); audio();
   const v = $('victory'); const fresh = v.cloneNode(true); v.replaceWith(fresh);   // restart every entrance animation
-  $('continue').addEventListener('click', start);
+  $('continue').addEventListener('click',liveResult ? ()=>parent.postMessage('result:next','*') : start);
   $('intro').style.display = 'none'; $('map').style.display = 'none'; fresh.style.display = 'block';
-  $('back').addEventListener('click', showVictory);
+  $('back').addEventListener('click',liveResult ? ()=>parent.postMessage('result:map','*') : showVictory);
   later(420, () => { playThud(); playChord([523, 659, 784, 1047, 1319], 0.06, 0.16, 1.1); });
   later(2100, playThud);
   [2350, 2500, 2650].forEach((ms, i) => later(ms + 120, () => playTick(i)));
@@ -366,5 +398,33 @@ $('replay').addEventListener('click', () => { clear(); if (window.parent !== win
 $('soundToggle').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.textContent = 'Sound: ' + (soundOn ? 'on' : 'off'); });
 </script>
 <script>addEventListener('message', (ev) => { if (ev.data === 'sunback:play') { __fit(); showVictory(); } });</script>
+<script>
+if(liveResult){
+  const card=document.querySelector('#victory .winin');
+  card.querySelector('img').alt='';
+  card.querySelectorAll('.bounceicon').forEach(el=>el.remove());
+  const results=document.createElement('div');
+  results.className='actual-goals';
+  const rune=['green','rose','orange','red','sand'][liveResult.rune];
+  for(const [name,count] of [['bear',liveResult.bears.length],[rune,liveResult.target]]){
+    const goal=document.createElement('div');
+    const icon=document.createElement('img');
+    icon.src='assets/board/'+name+'.png';
+    icon.alt=name;
+    icon.className='bounceicon';
+    icon.style.animationDelay=name==='bear'?'2.35s':'2.5s';
+    goal.append(icon,count+'/'+count);
+    results.append(goal);
+  }
+  card.append(results);
+  $('back').setAttribute('aria-label','Back to map');
+  if(resultLevel===levels.length){
+    document.documentElement.classList.add('final');
+    $('continue').textContent='BACK TO MAP';
+    $('continue').setAttribute('aria-label','Back to map');
+  }
+  showVictory();
+}
+</script>
 </body>
 </html>

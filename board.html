@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bring the Sun · Rune board</title>
+<link rel="stylesheet" href="board.css">
+<section id="game"><div id="scene">
+<div id="playfield">
+<div class="mist" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="cells"></div>
+<header aria-live="polite">
+<div>Moves<output id="moves"></output></div>
+<div class="goal" id="bearGoal"><output id="bears"></output><div class="track"><i></i></div></div>
+<div class="goal" id="runeGoal"><output id="runes"></output><div class="track"><i></i></div></div>
+<div>Lives<output id="lives"></output></div>
+</header>
+<button id="hammer" aria-label="Hammer" aria-pressed="false"><span>3</span></button>
+<button id="pause" aria-label="Pause"></button>
+<div id="menu" hidden><strong id="result"></strong><button id="resume">Resume</button><button id="again">Restart</button><button id="exit">Back to map</button></div>
+</div>
+<section id="outcome" hidden role="dialog" aria-modal="true" aria-label="Level failed">
+  <div id="tablet">
+    <div id="scores"></div>
+    <button id="extra" aria-label="Extra move +1"></button>
+    <button id="retry" aria-label="Try again"></button>
+  </div>
+</section>
+
+<iframe hidden id="victoryFrame" title="Succeeded"></iframe>
+<button id="review" hidden aria-label="Back to map"></button>
+</div></section>
+<script src="levels.js"></script>
+<script src="board.js"></script>

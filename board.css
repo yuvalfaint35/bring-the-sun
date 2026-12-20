@@ -1,0 +1,173 @@
+#game {position:fixed;inset:0;background:#080e0e;z-index:5}
+#scene {position:absolute;left:50%;top:50%;width:384px;height:862px;overflow:hidden}
+#playfield {position:absolute;inset:0;background:url(assets/game-board.png) center/cover}
+/* The source artwork has stones baked in between y=268 and y=612. */
+.mist {
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 43% 31%,#142526 0%,#081415 46%,#040a0c 78%);
+  mask-image:linear-gradient(transparent 143px,#000 263px,#000 616px,transparent 754px);
+}
+.mist i {
+  position:absolute;left:0;top:141px;width:1024px;height:535px;
+  background:url(assets/mist.svg) repeat-x 0 0/512px 100%;
+  opacity:.62;animation:drift 39s linear -10s infinite;
+  will-change:transform;
+}
+.mist i:nth-child(2) {
+  top:235px;height:486px;opacity:.44;transform-origin:center;
+  animation-duration:27.25s;animation-delay:-19s;animation-direction:reverse;
+  background-position-x:170px;
+}
+.mist i:nth-child(3) {
+  top:408px;height:362px;opacity:.51;
+  animation-duration:48s;animation-delay:-30.25s;
+}
+@keyframes drift {to{transform:translateX(-512px)}}
+#playfield[inert] .mist i,#playfield:has(#menu:not([hidden])) .mist i {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.mist i{animation:none}}
+/* One feathered silhouette over the moving fog, below all playable stones. */
+#cells::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:rgba(0,5,7,.86);
+  backdrop-filter:blur(9px);
+  opacity:0;
+  mask-size:100% 100%,100% 200%;
+  mask-position:center,center top;
+  mask-repeat:no-repeat;
+  mask-composite:intersect;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='384' height='862'%3E%3Cfilter id='soft' x='-25%25' y='-25%25' width='150%25' height='150%25'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cpath d='M116 267H266V316H361V564H314V613H116V564H20V364H69V316H116Z' fill='white' stroke='white' stroke-width='15' stroke-linejoin='round' filter='url(%23soft)'/%3E%3C/svg%3E"),
+    linear-gradient(transparent 39%,black 61%);
+}
+#cells.landed::before {
+  opacity:1;
+  mask-position:center,center bottom;
+  animation:field-rise 1.05s ease-in-out;
+}
+@keyframes field-rise {
+  from {opacity:0;mask-position:center,center top}
+  40% {opacity:.85}
+  to {opacity:1;mask-position:center,center bottom}
+}
+@media(prefers-reduced-motion:reduce){#cells.landed::before{animation:none}}
+#cells {position:absolute;inset:0;touch-action:none;user-select:none}
+.slot,.rune {position:absolute;width:49px;height:49px}
+.rune {background:center/47px 47px no-repeat;filter:brightness(1.05)}
+#pause,#review {position:absolute;left:14px;bottom:22px;width:70px;height:70px;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation}
+#playfield.blurred #pause::after {visibility:hidden}
+#review {z-index:32;background:url(assets/back_2x.png) center 6px / 60px 60px no-repeat;animation:reveal .4s .38s both}
+#review:hover {filter:brightness(1.18)}
+#review:active {scale:.94}
+/* Cover the printed icon while its movable copy lifts away. */
+#pause::before {content:"";position:absolute;inset:3px;border-radius:50%;background:#070f10;box-shadow:0 0 5px 2px #071012}
+#pause::after {
+  content:"";position:absolute;inset:0;
+  background:url(assets/game-board.png) -14px -770px;
+  clip-path:circle(33px at 35px 36px);
+  transition:transform .18s,filter .18s;
+}
+@media (hover:hover) {
+  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
+}
+#pause:active::after {transform:scale(.93);transition-duration:.08s}
+#menu:not([hidden]) {position:absolute;inset:0;display:grid;align-content:center;justify-content:center;gap:14px;background:#03100ee0}
+#menu button {font:700 25px Norse;color:#ffe6ac;background:#193731;border:1px solid #c5a465;border-radius:10px;padding:12px;width:210px;cursor:pointer}
+#menu button:hover {background:#30564c}
+#menu,#pause {z-index:20}
+@font-face{font-family:Norse;src:url(assets/Norse-Bold.otf)}
+.slot {cursor:pointer}
+.rune {z-index:1;pointer-events:none}
+.slot.selected:after,.slot.match:after {content:"";position:absolute;inset:2px;z-index:3;border-radius:11px;box-shadow:inset 0 0 9px 2px #fff6bb,0 0 7px gold}
+.shard {z-index:6}
+@font-face{font-family:NorseText;src:url(assets/Norse-Regular.otf)}
+header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;background:linear-gradient(#0a1011,#182122 30%,#334142 74%,transparent);color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
+header>div {margin-top:27px}
+header>div:first-child {transform:translateX(-9px)}
+header output {display:block;font:49px/67px Norse}
+header .goal {transform:translateX(-8px);--glow:#fa3026}
+.goal output {font:18px/24px NorseText}
+.track {width:38px;height:4px;margin:5px auto 6px;background:#081313;border-radius:4px}
+#runeGoal {--glow:#14fff1}
+#result {font:36px Norse;color:white;text-align:center}
+#menu:not([hidden]) {top:150px}
+#moves {height:67px;overflow:hidden}
+.move-reel {display:block;white-space:pre;line-height:67px}
+.slot.match:after {
+  border:1.5px solid #efffff;
+  box-shadow:inset 0 0 4px 2px var(--neon),inset 0 0 13px var(--neon),
+    0 0 4px 1px var(--neon),0 0 10px var(--neon);
+  animation:ignite .27s ease-out both;
+}
+.slot.match .rune {filter:brightness(1.18) saturate(1.18);z-index:2}
+.rune svg {width:49px;height:49px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.glyph {stroke:white;stroke-width:1.8;filter:drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 2px var(--neon)) drop-shadow(0 0 4px var(--neon));animation:ignite .26s both}
+.fracture {stroke:#fff;stroke-width:1.25;stroke-dasharray:50;filter:drop-shadow(0 0 .8px var(--neon)) drop-shadow(0 0 1.6px var(--neon)) drop-shadow(0 0 3px var(--neon));animation:split .24s .09s both}
+@keyframes split {from{stroke-dashoffset:50}to{stroke-dashoffset:0}}
+@keyframes ignite {from{opacity:.1}65%{opacity:1}80%{opacity:.78}to{opacity:1}}
+.track i {display:block;position:relative;width:0;height:100%;border-radius:4px;transition:width .52s ease-out;
+  background:linear-gradient(var(--glow),#fff 47%,var(--glow) 80%);
+  box-shadow:0 0 3px var(--glow),0 0 8px 1px var(--glow)}
+#bearGoal {--glow:#ff122c}
+.track i:after {content:"";position:absolute;right:0;top:0;width:min(100%,4px);height:4px;border-radius:50%;background:white;box-shadow:0 0 5px var(--glow)}
+#hammer {position:absolute;left:113px;top:774px;width:63px;height:65px;border:0;border-radius:50%;padding:0;cursor:pointer;background:transparent;touch-action:manipulation}
+#hammer:before {content:"";position:absolute;inset:0;background:url(assets/board/hammer.png) center/65px auto no-repeat;transition:transform .18s,filter .18s}
+#hammer span {position:absolute;right:0;top:0;width:24px;height:24px;line-height:24px;background:#0e0c0d;border:1px solid white;border-radius:45%;font:17px/24px Norse;color:white}
+#hammer:not(:disabled):hover:before,#hammer[aria-pressed=true]:before {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
+#hammer:active:before {transform:scale(.93)}
+#hammer[aria-pressed=true] {box-shadow:0 0 6px #fff4af,0 0 18px #ffad19}
+#hammer:disabled {cursor:default;filter:grayscale(1) brightness(.65)}
+.aiming .slot:not(.bear) {cursor:crosshair}
+.aiming .slot:not(.bear):hover .rune {filter:brightness(1.48)}
+.aiming .bear {cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){
+  .slot.match:after,.glyph,.fracture {animation:none}
+  .track i,#hammer:before,#pause::after,#pause:active::after {transition:none}
+}
+#playfield {transition:filter .32s ease,transform .32s ease}
+#playfield.blurred {filter:blur(3.3px) brightness(.77);transform:scale(1.018)}
+#outcome {position:absolute;inset:8px 0;z-index:30}
+#tablet {position:absolute;inset:0 0 138px;background:url(assets/failed.png) top center no-repeat;animation:reveal .54s .26s both;transform-origin:50% 54%}
+@keyframes reveal {
+  0% {opacity:0;transform:translateY(-52px) scale(.78)}
+  62% {opacity:1;transform:translateY(4px) scale(1.026)}
+  82% {transform:translateY(-2px) scale(.993)}
+  100% {opacity:1;transform:none}
+}
+#outcome button {position:absolute;cursor:pointer;background:transparent;border:0;border-radius:10px}
+#outcome button:hover {background-color:#ffefbe24;box-shadow:0 0 12px #fff2bf6b}
+#outcome button:active {box-shadow:inset 0 3px 10px #2d160b78}
+#outcome #extra {left:70px;top:515px;width:116px;height:88px}
+#outcome #extra:disabled {cursor:default;opacity:.52;box-shadow:none}
+#retry {left:205px;top:515px;width:115px;height:88px}
+#scores {position:absolute;top:363px;left:78px;width:228px;height:147px;display:flex;align-items:center;justify-content:center;gap:43px;isolation:isolate}
+.score {text-align:center;color:#273733;font:23px/28px NorseText}
+.score.incomplete i {filter:grayscale(1)}
+@media(prefers-reduced-motion:reduce){
+  #playfield {transition:none}
+  #tablet,#review {animation:none}
+}
+.flying-hammer {
+  position:absolute;z-index:12;pointer-events:none;left:calc(50% - 27px);top:640px;
+  width:96px;height:96px;background:url(assets/boosters/hammer.png) center/contain no-repeat;
+  transform-origin:54px 31px;transform:rotate(-6deg);
+  filter:drop-shadow(0 5px 4px #000a) drop-shadow(0 0 6px #ffd67f99);
+}
+
+.slot.bear .rune {background-size:40px auto}
+.goal:after,.score i {content:"";display:block;margin:auto;background:url(assets/board/bear.png) center/contain no-repeat;filter:drop-shadow(0 2px 2px #29180866)}
+.goal:after {width:41px;height:43px}
+.score i {width:52px;height:55px;margin-bottom:5px}
+.score.incomplete i {filter:grayscale(1) drop-shadow(0 2px 2px #29180866)}
+
+#victoryFrame {position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30}
+#runeGoal:after,.score .target {background-image:var(--target)}
+#runeGoal {--glow:var(--target-color)}
+/* Replace only the printed sample results on Frame 111. */
+#scores:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url(assets/parchment_blank.png) -48px -198px / 320px 513px;
+  mask-image:linear-gradient(90deg,transparent,black 9%,black 91%,transparent),linear-gradient(transparent,black 1%,black 92%,transparent);
+  mask-composite:intersect;
+}
+#outcome #extra:disabled {background:#16222099;cursor:default;opacity:1}
+#game {font-family:Norse,serif}
+.slot.moving {cursor:default}
