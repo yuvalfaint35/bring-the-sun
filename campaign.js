@@ -97,6 +97,11 @@ async function showMap(achievement){
     {duration:950,delay:0,easing:'ease-in-out',fill:'both'}).finished.then(()=>piece.remove(),()=>piece.remove());
   stone.animate([{scale:1},{scale:1.18},{scale:1}],{duration:480,delay:800});
 }
+// Tapping a level opens the level popup first; its PLAY starts the round
+function askToPlay(level){
+  if(active || stage.inert || level!==currentLevel()) return;
+  openLevelPopup(level,()=>playLevel(level));
+}
 function playLevel(level){
   if(active || stage.inert || level!==currentLevel()) return;
   if(progress.lives===0){progress.lives=4;save()}
@@ -110,7 +115,7 @@ function playLevel(level){
   frame.focus();
 }
 phone.addEventListener('click',event=>{
-  if(event.target.closest('[data-play], [data-level]:enabled')) playLevel(currentLevel());
+  if(event.target.closest('[data-play], [data-level]:enabled')) askToPlay(currentLevel());
 });
 addEventListener('message',event=>{
   if(!active || event.source!==active.frame.contentWindow) return;
@@ -131,7 +136,7 @@ addEventListener('message',event=>{
   active=null;
   frame.remove();
   stage.inert=false;
-  if(data.action==='next' && level<levels.length) playLevel(level+1);
+  if(data.action==='next' && level<levels.length) showMap(reward).then(()=>askToPlay(level+1));
   else showMap(reward);
 });
 addEventListener('resize',fit);
