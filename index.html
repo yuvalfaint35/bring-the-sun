@@ -45,7 +45,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
   </svg>
   <div class="map-scroll" ref="{{scrollRef}}" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden">
     <div style="position: relative; width: 390px; height: 2100px; background: #070A0A">
-      <img src="assets/river_strip3.jpg" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 2000px; filter: brightness(0.72) saturate(0.8)">
+      <img src="assets/river_bg2.jpg" alt="" style="position: absolute; left: 0; top: -1394px; width: 390px; height: 3494px; filter: brightness(0.72) saturate(0.8)">
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 1840px; height: 162px; background: linear-gradient(180deg, rgba(7,10,10,0) 0%, #070A0A 100%)"></div>
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 213px; height: 160px; background: linear-gradient(180deg, rgba(8,12,12,0) 0%, rgba(8,12,12,0.55) 50%, rgba(8,12,12,0) 100%)"></div>
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 782px; height: 160px; background: linear-gradient(180deg, rgba(8,12,12,0) 0%, rgba(8,12,12,0.55) 50%, rgba(8,12,12,0) 100%)"></div>
@@ -129,7 +129,7 @@ class Component extends DCLogic {
     const YELLOW = 'assets/stone_yellow.png';
     const GREY = 'assets/stone-grey.png';
     const SHIELDS = ['assets/shield_1.png','assets/shield_2.png','assets/shield_3.png','assets/shield_4.png','assets/shield_5.png','assets/shield_6.png','assets/shield_7.png'];
-    const pts = [[260,1901],[153,1791],[102,1659],[227,1563],[301,1445],[246,1317],[119,1223],[130,1089],[242,979],[293,846],[217,719],[107,609],[151,479],[272,386],[305,245],[205,145]];
+    const pts = [[160,1901],[225,1791],[205,1659],[180,1563],[160,1445],[105,1317],[80,1223],[170,1089],[160,979],[130,846],[145,719],[168,609],[180,479],[162,386],[102,245],[140,145]];
     const level = Math.max(1, Math.min(16, Math.round(Number(this.props.level ?? 8))));
     const sel = level;
     const curY = pts[sel - 1][1];
