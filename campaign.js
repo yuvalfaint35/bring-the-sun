@@ -20,26 +20,6 @@ function currentLevel(){
   return Math.min(levels.length,progress.scores.length+1);
 }
 
-function flyArrows(shield,impact){
-  const arrows=shield.querySelectorAll('img[src$="arrow_new_down.png"]');
-  arrows.forEach((arrow,i)=>{
-    const shaft=arrow.parentElement;
-    const angle=parseFloat(shaft.style.transform.split('(')[1])*Math.PI/180;
-    const dx=165*Math.sin(angle), dy=-165*Math.cos(angle);
-    const delay=impact+i*24;
-    shaft.animate([
-      {translate:dx+'px '+dy+'px',opacity:0},
-      {opacity:1,offset:.22},
-      {translate:'0 3px',offset:.88},
-      {translate:'0 0'}
-    ],{duration:112,delay:delay-98,fill:'backwards',easing:'linear'});
-    shaft.previousElementSibling.animate([{opacity:0},{opacity:1}],
-      {duration:12,delay,fill:'backwards'});
-  });
-  shield.animate([{scale:1},{scale:.92},{scale:1.035},{scale:1}],
-    {duration:125,delay:impact});
-}
-
 async function mapIntro(){
   const sc=phone.querySelector('.map-scroll');
   const river=sc.firstElementChild;
@@ -50,7 +30,7 @@ async function mapIntro(){
   const duration=step*(shields.length-1)+270;
   stage.inert=true;
   stage.classList.add('arriving');
-  // Keep the HUD still. Shift the river so each shield meets its arrows in view.
+  // Keep the HUD still. Sweep the river up to the current shield (arrows are already in place, no shooting).
   const position=top=>'translateY('+(end-top)+'px)';
   const path=[{transform:position(start)}];
   shields.forEach((shield,i)=>{
@@ -58,7 +38,6 @@ async function mapIntro(){
     const center=shield.parentElement.offsetTop+shield.parentElement.offsetHeight/2;
     const top=Math.min(start,Math.max(end,center-sc.clientHeight*.49));
     path.push({offset:impact/duration,transform:position(top)});
-    if(progress.scores[i]) flyArrows(shield,impact);
   });
   path.push({transform:'translateY(0)'});
   const target=shields.at(-1);
