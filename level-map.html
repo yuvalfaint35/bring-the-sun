@@ -234,4 +234,11 @@ const lv = document.getElementById('lv');
 lv.addEventListener('input', () => { comp.props.level = +lv.value; comp.state = {}; document.getElementById('lvv').textContent = lv.value; render(); });
 addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { lv.value = Math.min(16, +lv.value + 1); lv.dispatchEvent(new Event('input')); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { lv.value = Math.max(1, +lv.value - 1); lv.dispatchEvent(new Event('input')); } });
 comp.props.level = 8; addEventListener('resize', fit); fit(); render();
-</script></body></html>
+</script><script>
+// SHOP stone opens the shop
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#phone nav button'); if (!b) return;
+  if (/SHOP/.test(b.textContent)) location.href = 'shop.html';
+});
+</script>
+</body></html>

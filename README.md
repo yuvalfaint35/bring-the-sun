@@ -4,6 +4,8 @@
 
 Open `index.html` to play. After the river animation, tap the current shield or press PLAY.
 Bring each bear to the bottom of its column and match the target rune.
+Match three or more in a row or form a 2×2 square. Free tiles stay playable during cascades.
+Run `node tests/board.cjs` to check moves and scoring.
 The map starts at level 8 with the first seven shields completed, as in the original design.
 The browser saves best scores, sun pieces and lives locally when storage is available.
 Use the pause menu or the arrow on either result to return to the map.
@@ -20,6 +22,7 @@ Open `board.html#won` or `board.html#failed` directly to preview the two results
 | `level-map.html` | מפת השלבים לבד (חיצים במקלדת משנים שלב) |
 | `victory-animation.html` | אנימציית הניצחון והחצים לבד, עם TAP TO PLAY |
 | `victory-embed.html` | אנימציית הניצחון המקורית עם תוצאות השלב הנוכחי |
+| `shop.html` | החנות: Starter Pack, חבילות מטבעות ובוסטרים (פטיש, חנית, שרשרת + 3 נעולים), עם חלון אישור ואנימציית קנייה. כפתור SHOP במפה מוביל אליה |
 | `assets/` | כל התמונות והפונטים (מגנים, שמש וחלקיה, כפתורי ניווט, רקע הנהר, מסך הניצחון, פונט Norse) |
 
 ## איך מריצים
