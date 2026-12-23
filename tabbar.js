@@ -2,7 +2,7 @@
 // Use: <nav class="tabbar" data-active="journey"></nav> anywhere inside #phone, then load this file.
 (function () {
   const TABS = [
-    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=3', href: 'shop.html' },
+    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=4', href: 'shop.html' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=2' },
     { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=2', href: 'index.html' },
     { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=4' },
