@@ -4,7 +4,7 @@
   const TABS = [
     { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png', href: 'shop.html' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=2' },
-    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png', href: 'index.html' },
+    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=2', href: 'index.html' },
     { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=2' },
     { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=3' }
   ];
@@ -17,7 +17,7 @@
   box-shadow:inset 0 1px 0 rgba(255,240,205,.35),inset 0 -2px 0 rgba(0,0,0,.18);transition:flex-grow .35s ease,background .35s ease}
 .tabbar .tab img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));transition:transform .3s ease,width .3s ease,height .35s ease,margin .35s ease}
 /* the map art is drawn on a slant: straighten it while its tab is not selected */
-.tabbar .tab[data-tab=journey]:not(.on) img{transform:rotate(14deg)}
+.tabbar .tab[data-tab=journey]:not(.on) img{transform:rotate(6deg)}
 .tabbar .tab .tl{display:none;font-family:Norse,serif;font-weight:700;font-size:15px;line-height:1;color:#2a2116;letter-spacing:.5px}
 .tabbar .tab.on{flex-grow:1.42;background:linear-gradient(180deg,#e0cca5 0,#c9b48e 3px,#bea983 40%,#b29c75 75%,#8f7a58 100%)}
 .tabbar .tab.on img{width:58px;height:58px;transform:translateY(-14px) rotate(-8deg);margin-bottom:-14px}
