@@ -5,7 +5,7 @@
     { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=2', href: 'shop.html' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=2' },
     { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=2', href: 'index.html' },
-    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=3' },
+    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=4' },
     { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=3' }
   ];
   const css = `
@@ -19,7 +19,7 @@
 /* the map art is drawn on a slant: straighten it while its tab is not selected */
 .tabbar .tab[data-tab=journey]:not(.on) img{transform:rotate(6deg)}
 /* the two helmets are a wide drawing: give them more width so they match the other icons */
-.tabbar .tab[data-tab=team] img{width:62px}
+.tabbar .tab[data-tab=team] img{width:58px}
 .tabbar .tab .tl{display:none;font-family:Norse,serif;font-weight:700;font-size:15px;line-height:1;color:#2a2116;letter-spacing:.5px}
 .tabbar .tab.on{flex-grow:1.42;background:linear-gradient(180deg,#e0cca5 0,#c9b48e 3px,#bea983 40%,#b29c75 75%,#8f7a58 100%)}
 .tabbar .tab.on img{width:58px;height:58px;transform:translateY(-14px) rotate(-8deg);margin-bottom:-14px}
