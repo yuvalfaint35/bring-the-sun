@@ -6,7 +6,7 @@
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png' },
     { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png', href: 'index.html' },
     { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=2' },
-    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=2' }
+    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=3' }
   ];
   const css = `
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;gap:2px;padding:0;
