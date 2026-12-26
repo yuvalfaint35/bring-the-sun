@@ -100,23 +100,18 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   <!-- Yuval's river, dimmed so the cards read -->
   <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,12,10,.5)"></div>
 
-  <!-- HUD: lives and coins exactly as on the map (Yuval's HUD) -->
+  <!-- HUD: the screen title and the coins (coins exactly as on the map, Yuval's HUD); no lives here -->
   <div class="hud" style="position:absolute;left:0;right:0;top:0;height:150px">
     <style>
       .hud .pill{position:absolute;top:7px;width:84px;height:41px;background:url(assets/hud_pill.png) 0 0/100% 100% no-repeat}
       .hud .pill span{position:absolute;left:22px;right:10px;top:0;bottom:4px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:#141210;text-shadow:none}
       .hud .ico{position:absolute;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
     </style>
-    <div role="img" id="livesBox" aria-label="Lives: 4" style="position:absolute;left:14px;top:27px;width:112px;height:50px">
-      <div class="pill" style="left:28px"><span id="lives">4</span></div>
-      <img class="ico" src="assets/hud_heart.png?v=2" alt="" style="left:1px;top:2px;width:48px;height:44px">
-    </div>
     <div role="img" id="coinsBox" aria-label="Coins" style="position:absolute;left:268px;top:27px;width:112px;height:50px">
       <div class="pill" style="left:16px;width:96px;border-radius:20px 0 0 20px"><span id="coins" style="left:36px">1250</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:-1px;top:2px;width:55px;height:44px">
     </div>
-    <!-- the screen title takes the place of the sun -->
-    <h1 style="position:absolute;left:130px;top:27px;width:134px;height:50px;margin:0;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
+    <h1 style="position:absolute;left:18px;top:27px;height:50px;margin:0;display:flex;align-items:center;font-size:40px;line-height:1;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
   </div>
 
   <!-- X back to the level popup, only when the shop was opened from it -->
@@ -309,10 +304,6 @@ function fit() { phone.style.transform = 'scale(' + Math.min(innerHeight / 880, 
 addEventListener('resize', fit); fit();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(roughAll);
 }
-</script>
-<script>
-// lives: the same number as on the map (saved progress), so the HUD doesn't change between tabs
-try { const p = JSON.parse(localStorage.getItem('bring-the-sun.progress.v1')); if (Number.isInteger(p?.lives)) { document.getElementById('lives').textContent = p.lives; document.getElementById('livesBox').setAttribute('aria-label', 'Lives: ' + p.lives); } } catch (e) {}
 </script>
 <script>
 // opened from a level popup (shop.html?back=N): show the X that goes straight back to that level
