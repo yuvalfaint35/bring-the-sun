@@ -22,7 +22,12 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;color:#2E4744}
 /* carved sandstone panels (made in Flow): wide one for the Starter Pack, upright ones for the coin and booster cards */
 .stone{border:16px solid transparent;background:url(assets/stone_card_1.png) center/100% 100% no-repeat;background-origin:border-box;color:#2E4744;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
-.stone.alt{background-image:url(assets/stone_card_2.png)}
+/* coin and booster cards: a slightly darker stone than the Starter Pack, so the pack leads.
+   Only the stone is darkened (it sits on its own layer), not the art or the text */
+.card.stone{background:none;isolation:isolate;color:#1D302E}
+.card.stone::before{content:"";position:absolute;inset:-16px;z-index:-1;background:url(assets/stone_card_1.png) center/100% 100% no-repeat;filter:brightness(.8)}
+.card.stone.alt::before{background-image:url(assets/stone_card_2.png)}
+.card.stone.locked::before{filter:none}
 #starter.stone{background-image:url(assets/stone_panel_wide.png);border-width:18px 20px}
 /* dark button with white border — as NEXT LEVEL */
 .dark{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;font-weight:700;line-height:1;transition:transform .12s}
@@ -32,7 +37,9 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .small{font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
 .label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:27px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 
-#scroll{position:absolute;left:0;right:0;top:144px;bottom:70px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 24px;scrollbar-width:none}
+#scroll{position:absolute;left:0;right:0;top:84px;bottom:70px;overflow-y:auto;overflow-x:hidden;padding:16px 14px 24px;scrollbar-width:none}
+/* cards fade out under the title instead of being cut */
+#scroll{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px);mask-image:linear-gradient(180deg,transparent 0,#000 14px)}
 #scroll::-webkit-scrollbar{display:none}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -60,6 +67,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #dlg p{margin:0 0 14px;font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
 #dlg .row{display:flex;gap:10px}
 #dlg .row button{flex:1;height:46px;font-size:19px}
+#dlg .row .dark{display:flex;align-items:center;justify-content:center;gap:5px}
 #dlg .cancel{position:relative;isolation:isolate;color:#2E4744}
 
 #toast{position:absolute;left:50%;top:138px;transform:translate(-50%,-10px);background:#172221;border:2px solid #fff;border-radius:14px;
@@ -92,7 +100,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   <!-- Yuval's river, dimmed so the cards read -->
   <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,12,10,.5)"></div>
 
-  <!-- HUD: identical to the map (Yuval's HUD) -->
+  <!-- HUD: lives and coins exactly as on the map (Yuval's HUD) -->
   <div class="hud" style="position:absolute;left:0;right:0;top:0;height:150px">
     <style>
       .hud .pill{position:absolute;top:7px;width:84px;height:41px;background:url(assets/hud_pill.png) 0 0/100% 100% no-repeat}
@@ -107,18 +115,16 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
       <div class="pill" style="left:16px;width:96px;border-radius:20px 0 0 20px"><span id="coins" style="left:36px">1250</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:-1px;top:2px;width:55px;height:44px">
     </div>
-    <img src="assets/hud_stone.png?v=6" alt="Sun pieces: 7 of 16" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))">
-    <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">7/16</span>
+    <!-- the screen title takes the place of the sun -->
+    <h1 style="position:absolute;left:130px;top:27px;width:134px;height:50px;margin:0;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
   </div>
 
   <!-- X back to the level popup, only when the shop was opened from it -->
-  <button id="backToLevel" class="dark" aria-label="Back to the level" style="position:absolute;right:16px;top:150px;width:40px;height:40px;z-index:5;display:none;align-items:center;justify-content:center">
+  <button id="backToLevel" class="dark" aria-label="Back to the level" style="position:absolute;right:16px;top:86px;width:40px;height:40px;z-index:5;display:none;align-items:center;justify-content:center">
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
   </button>
 
   <div id="scroll">
-    <h1 style="margin:0 4px 9px;font-size:30px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
-
     <!-- Starter pack -->
     <div id="starter" class="stone" style="position:relative;height:190px;margin-top:4px;overflow:visible">
       <img id="chest" src="assets/chest_coins.png" alt="A Viking chest full of gold coins with a sun shard on top" style="position:absolute;left:-8px;top:-14px;width:150px;height:166px;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.3));animation:chestBob 3.2s ease-in-out infinite">
@@ -127,9 +133,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
           <div style="font-size:28px;line-height:1">STARTER PACK</div>
           <div class="small" style="margin-top:6px">1,000 coins + 3 of each booster</div>
         </div>
-        <button class="dark" data-buy="starter" style="width:132px;height:62px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
-          <span>BUY</span><span style="font-size:18px;font-weight:700">$4.99</span>
-        </button>
+        <button class="dark" data-buy="starter" style="width:132px;height:54px;font-size:26px">$4.99</button>
       </div>
     </div>
 
@@ -151,7 +155,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
       <p id="dlgText"></p>
       <div class="row">
         <button class="cancel" id="dlgNo">CANCEL</button>
-        <button class="dark" id="dlgYes">BUY</button>
+        <button class="dark" id="dlgYes"></button>
       </div>
     </div>
   </div>
@@ -258,9 +262,12 @@ function flyBags(fromEl, toEl, n, done) {
 let pending = null;
 function ask(id) {
   const p = COIN_PACKS.find((x) => x.id === id), b = BOOSTERS.find((x) => x.id === id);
-  if (id === 'starter') { $('dlgImg').src = 'assets/chest_coins.png'; $('dlgTitle').textContent = 'STARTER PACK'; $('dlgText').textContent = '1,000 coins + 3 of each booster for $4.99'; }
-  else if (p) { $('dlgImg').src = p.img; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Buy for ' + p.price + '?'; }
-  else { $('dlgImg').src = b.img; $('dlgTitle').textContent = b.name; $('dlgText').textContent = 'Buy 1 ' + b.name.toLowerCase() + ' for ' + b.cost + ' coins?'; }
+  if (id === 'starter') { $('dlgImg').src = 'assets/chest_coins.png'; $('dlgTitle').textContent = 'STARTER PACK'; $('dlgText').textContent = '1,000 coins + 3 of each booster'; }
+  else if (p) { $('dlgImg').src = p.img; $('dlgTitle').textContent = p.amt.toLocaleString('en-US') + ' COINS'; $('dlgText').textContent = 'Add this pack to your coins?'; }
+  else { $('dlgImg').src = b.img; $('dlgTitle').textContent = b.name; $('dlgText').textContent = 'Add 1 ' + b.name.toLowerCase() + ' to your boosters?'; }
+  // the confirm button shows the price itself
+  $('dlgYes').innerHTML = b ? '<img class="bagmini" src="' + BAG + '" alt=""> ' + b.cost : p ? p.price : '$4.99';
+  $('dlgYes').setAttribute('aria-label', 'Buy for ' + (b ? b.cost + ' coins' : p ? p.price : '$4.99'));
   pending = id; $('modal').classList.add('on'); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
@@ -312,7 +319,8 @@ try { const p = JSON.parse(localStorage.getItem('bring-the-sun.progress.v1')); i
 (function(){
   const back=Number(new URLSearchParams(location.search).get('back'));
   const x=document.getElementById('backToLevel'); if(!back||!x) return;
-  x.style.display='flex'; roughen(x,{r:11,sw:2.6,amp:1.2});
+  x.style.display='flex'; document.getElementById('scroll').style.top='132px';   // room for the X above the Starter Pack
+  roughen(x,{r:11,sw:2.6,amp:1.2});
   x.onclick=()=>{ location.href='index.html?popup='+back; };
 })();
 </script>

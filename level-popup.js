@@ -26,7 +26,7 @@
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
-#lvPop .target{position:relative;height:122px;display:flex;align-items:center;justify-content:center;gap:44px}
+#lvPop .target{position:relative;height:108px;display:flex;align-items:center;justify-content:center;gap:44px}
 #lvPop .goal{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:28px;line-height:1}
 #lvPop .goal img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));animation:lvBounce .55s cubic-bezier(.3,1.5,.5,1) both}
 #lvPop .stats{display:flex;gap:10px;margin:12px 0 4px}
@@ -34,8 +34,10 @@
 #lvPop .stat span{font-size:15px;letter-spacing:.5px;opacity:.8}
 #lvPop .stat b{font-size:32px;line-height:1;display:flex;align-items:center;gap:6px}
 #lvPop .stat b img{width:30px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-#lvPop .boosts{display:flex;justify-content:center;gap:30px;margin:auto 0}
-#lvPop .bst{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px}
+/* one quiet container for the three boosters, split by thin dividers; the count sits under each one */
+#lvPop .boosts{position:relative;isolation:isolate;display:flex;margin:auto 0;padding:12px 0 11px}
+#lvPop .bst{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:1}
+#lvPop .bst + .bst::before{content:"";position:absolute;left:-1px;top:4px;bottom:4px;width:2px;border-radius:1px;background:rgba(46,71,68,.28)}
 #lvPop .ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #lvPop .ring img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));transition:filter .2s}
 #lvPop .bst.zero .ring img{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
@@ -43,8 +45,8 @@
 #lvPop .bst.on .ring img{filter:drop-shadow(0 5px 3px rgba(0,0,0,.3)) drop-shadow(0 0 7px rgba(250,196,60,.85))}
 #lvPop .bst:active .ring{transform:scale(.93)}
 #lvPop .bst:not(.on):not(.zero) .ring img{filter:brightness(.88) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
-#lvPop .badge{position:absolute;top:-6px;right:-8px;min-width:26px;height:26px;padding:5px 5px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
-#lvPop .badge.plus{font-size:22px;padding-top:3px}
+#lvPop .badge{position:relative;min-width:34px;height:24px;padding:4px 6px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
+#lvPop .badge.plus{font-size:22px;padding-top:1px}
 #lvPop .play{display:block;flex:none;width:100%;height:62px;color:#fff;font-size:34px;letter-spacing:2px;padding-top:4px;overflow:visible;
   animation:lvBreath 1.6s ease-in-out .6s infinite;transition:transform .1s}
 #lvPop .play .shine{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
@@ -93,7 +95,7 @@
       const left = () => n - (picked.has(b.id) ? 1 : 0);
       const btn = el(`<button class="bst${n ? '' : ' zero'}${n && picked.has(b.id) ? ' on' : ''}" aria-pressed="${n > 0 && picked.has(b.id)}"
         aria-label="${b.name}${n ? '' : ', none left — get more in the shop'}">
-        <span class="ring" style="position:relative"><img src="${b.img}" alt=""><span class="badge${n ? '' : ' plus'}">${n ? left() : '+'}</span></span>${b.name}</button>`);
+        <span class="ring"><img src="${b.img}" alt=""></span>${b.name}<span class="badge${n ? '' : ' plus'}">${n ? left() : '+'}</span></button>`);
       btn.onclick = () => {
         if (!n) { location.href = 'shop.html?back=' + level; return; }
         picked.has(b.id) ? picked.delete(b.id) : picked.add(b.id);
@@ -108,7 +110,8 @@
     phone.append(pop);
 
     // Yuval's shaky line on everything that is a frame or a button
-    pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 13, amp: 1, sw: 2.2 }));
+    pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 12, amp: 1, sw: 2.2 }));
+    roughen(pop.querySelector('.boosts'), { r: 14, amp: 1.2, sw: 2, fill: 'rgba(46,71,68,.12)', stroke: 'rgba(46,71,68,.35)' });
     roughen(pop.querySelector('.play'), { r: 14, sw: 3, amp: 1.6 });
     roughen(pop.querySelector('.x'), { r: 11, sw: 2.6, amp: 1.2 });
 
