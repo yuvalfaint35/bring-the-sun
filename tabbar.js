@@ -3,11 +3,11 @@
 // Use: <nav class="tabbar" data-active="journey"></nav> anywhere inside #phone, then load this file.
 (function () {
   const TABS = [
-    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=6', href: 'shop.html' },
-    { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=4' },
-    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=4', href: 'index.html' },
-    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=7' },
-    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=5' }
+    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=7', href: 'shop.html' },
+    { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=5' },
+    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=5', href: 'index.html' },
+    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=8' },
+    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=6' }
   ];
   const css = `
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;gap:2px;padding:0;
