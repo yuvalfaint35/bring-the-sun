@@ -493,7 +493,7 @@ function schedule(stones,action){
 let targetShake;
 function celebrateTarget(targets){
   if(!targets.length || reduced) return Promise.resolve();
-  const color=config.rune===0?'#43ff69':glyphs[config.rune][0];
+  const color=['#43ff69','#bd58ff','#ff9800','#ff3046','#ffdf65'][config.rune];
   // Move the artwork, mist and grid together so the whole board reacts.
   targetShake?.cancel();
   targetShake=playfield.animate([
