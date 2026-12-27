@@ -46,10 +46,27 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('nav.tabbar .tab'); if (!b || b.classList.contains('on')) return;
     const t = TABS.find((x) => x.id === b.dataset.tab); if (!t || !t.href) return;
-    // let the color and tilt move to the new tab before the page changes
-    const nav = b.closest('nav.tabbar'); nav.querySelector('.tab.on')?.classList.remove('on'); b.classList.add('on');
-    setTimeout(() => { location.href = t.href; }, 220);
+    const nav = b.closest('nav.tabbar');
+    if(nav.dataset.navigating) return;
+    nav.dataset.navigating='1';
+    const from=nav.dataset.active;
+    const slide=from==='journey' && t.id==='shop' ? 'left' :
+      from==='shop' && t.id==='journey' ? 'right' : '';
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(slide && !reduced){
+      document.documentElement.dataset.slide=slide;
+      try{
+        sessionStorage.setItem('tabSlide',JSON.stringify({
+          path:new URL(t.href,location.href).pathname,dir:slide,at:Date.now()
+        }));
+      }catch{}
+    }
+    nav.querySelector('.tab.on')?.classList.remove('on');
+    b.classList.add('on');
+    if(!reduced) b.classList.add('tab-pulse');
+    setTimeout(() => { location.href = t.href; }, reduced ? 0 : 140);
   });
+  addEventListener('pageshow',e=>{if(e.persisted){delete document.documentElement.dataset.slide;document.querySelectorAll('nav.tabbar').forEach(n=>{delete n.dataset.navigating;n.querySelectorAll('.tab-pulse').forEach(b=>b.classList.remove('tab-pulse'));});}});
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
 })();
