@@ -217,3 +217,9 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 #outcome button b {position:absolute;left:0;right:0;top:17px;text-align:center;font:17px/1 Norse;font-weight:400}
 #extra em {position:absolute;left:66px;top:49px;font:20px/1 Norse;font-style:normal}
 #outcome .rb {position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+
+/* Keep the emptied play area free of the stones printed in the artwork. */
+#cells.cleared::before {
+  background:radial-gradient(ellipse at 48% 48%,#102326 0%,#0a1719 65%,#081214 100%);
+  backdrop-filter:none;opacity:1;mask-position:center,center bottom;animation:none;
+}
