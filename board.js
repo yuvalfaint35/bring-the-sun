@@ -274,18 +274,15 @@ function paint(a){
 }
 const cancelled=Symbol();
 function animate(el,frames,ms,delay=0){
+  return settled(el.animate(frames,{duration:reduced?25:ms,delay:reduced?0:delay,fill:'backwards'}));
+}
+function settled(animation){
   const round=grid;
-  return el.animate(frames,{duration:reduced?25:ms,delay:reduced?0:delay,fill:'backwards'}).finished.then(()=>{if(grid!==round) throw cancelled},()=>{throw cancelled});
+  return animation.finished.then(()=>{if(grid!==round) throw cancelled},()=>{throw cancelled});
 }
 const move=(x,y)=>'translate('+x+'px,'+y+'px)';
 const randomBetween=(min,max)=>min+Math.random()*(max-min);
-const glyphs=[
-  ['#00fff2','M25 10L16 19 24 27 M25 17L33 25 21 37'],
-  ['#ff72eb','M18 10V39L30 31 18 23 29 16Z'],
-  ['#ff9800','M18 36V9L31 16 18 23 31 36'],
-  ['#ff3046','M15 12V35 M15 17L34 31 M34 11V36'],
-  ['#ffdf65','M15 9L31 27 15 41 M33 9L17 27 33 41']
-];
+const glows=['#00fff2','#ff72eb','#ff9800','#ff3046','#ffdf65'];
 function fallFrames(distance){
   const tilt=randomBetween(-10,10);
   const bounce=randomBetween(3,Math.min(13,distance*.2));
@@ -296,53 +293,25 @@ function fallFrames(distance){
     {transform:'none'}
   ];
 }
-function cracks(){
-  const cx=randomBetween(16,32),cy=randomBetween(16,32);
-  const rays=[];
-  for(let side=0;side<4;side++){
-    const stops=[3,randomBetween(17,32)];
-    if(Math.random()<.4) stops.push(randomBetween(35,42));
-    for(const t of stops){
-      const [x,y]=[[t,3],[46,t],[49-t,46],[3,49-t]][side];
-      const mx=(x+cx)/2+randomBetween(-2,2);
-      const my=(y+cy)/2+randomBetween(-2,2);
-      rays.push({x,y,mx,my});
-    }
-  }
-  return {cx,cy,rays};
-}
+const fragments=reduced?null:createShatter({host:cells,width:384,height:862,cell:49,art:47});
 async function shatter(a){
-  const [color,path]=glyphs[a.type];
-  const {cx,cy,rays}=cracks();
-  a.slot.style.setProperty('--neon',color);
-  a.slot.classList.add('match');
-  const lines=rays.map(r=>'M'+cx+' '+cy+'L'+r.mx+' '+r.my+' '+r.x+' '+r.y).join('');
-  a.stone.innerHTML='<svg viewBox="0 0 49 49" aria-hidden="true"><path class="glyph" d="'+path+'"/><path class="fracture" d="'+lines+'"/></svg>';
-  await animate(a.stone,[{scale:1},{scale:1.08,offset:.6},{scale:.97},{scale:1.05}],randomBetween(415,560));
-  a.slot.classList.remove('match');
-  a.stone.replaceChildren();
-  const pieces=rays.map((r,i)=>{
-    const next=rays[(i+1)%rays.length];
-    const shard=a.stone.cloneNode();
-    shard.classList.add('shard');
-    const points=[[cx,cy],[r.mx,r.my],[r.x,r.y],[next.x,next.y],[next.mx,next.my]];
-    shard.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
-    shard.style.transformOrigin=r.mx+'px '+r.my+'px';
-    a.slot.append(shard);
-    const dx=(r.x+next.x-2*cx)*randomBetween(1.5,4)+randomBetween(-24,24);
-    const vy=(r.y+next.y-2*cy)*2-randomBetween(100,360);
-    const end=650-a.y*49;
-    const spin=randomBetween(-560,560);
-    const frames=Array.from({length:21},(_,j)=>{
-      const t=j/20;
-      return {transform:move(dx*t,vy*t+(end-vy)*t*t)+' rotate('+spin*t+'deg)',
-        filter:'brightness('+(1+Math.max(0,1-5*t)*2)+')'};
-    });
-    return animate(shard,frames,randomBetween(620,960),randomBetween(0,55)).then(()=>shard.remove());
-  });
+  const {type,slot}=a;
+  slot.style.setProperty('--neon',glows[type]);
   a.stone.hidden=true;
   a.type=null;
-  await Promise.all(pieces);
+  if(reduced) return animate(slot,null,25);
+  slot.classList.add('match');
+  // An empty animation is the clock: pause and restart already reach every animation on the board.
+  // It ends when the last rock of this stone has fallen past the bottom of the scene.
+  const fall=1000*Math.sqrt(2*(650-a.y*49)/2300);
+  const clock=slot.animate(null,{duration:shatterTimes.crack+200+fall});
+  const clear=fragments.add(type,slot.offsetLeft,slot.offsetTop,()=>clock.currentTime ?? 0);
+  try{
+    await settled(clock);
+  }finally{
+    clear();
+    slot.classList.remove('match');
+  }
 }
 function breakRow(hits){return Promise.all(hits.map(shatter))}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
@@ -633,7 +602,7 @@ function revealGoals(){
     const goal=document.getElementById(id);
     const icon=goal.querySelector('.goal-icon');
     const side=index===0?-1:1;
-    const color=index===0?'#ff2536':glyphs[config.rune][0];
+    const color=index===0?'#ff2536':glows[config.rune];
     const glow=(radius,light)=>'brightness('+light+') drop-shadow(0 0 2px '+color+') drop-shadow(0 0 '+radius+'px '+color+')';
     const pose=(x,y,size,tilt)=>move(side*x,y)+' scale('+size+') rotate('+side*tilt+'deg)';
     const delay=index*105;
@@ -759,6 +728,6 @@ function startRound(preview=false){
 }
 fitBoard();
 scene.style.setProperty('--target',sprites[config.rune]);
-scene.style.setProperty('--target-color',glyphs[config.rune][0]);
+scene.style.setProperty('--target-color',glows[config.rune]);
 document.title='Bring the Sun · Level '+level;
 startRound(embedded?false:location.hash.slice(1));

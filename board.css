@@ -84,7 +84,7 @@
 .slot {cursor:pointer}
 .rune {z-index:1;pointer-events:none}
 .slot.selected:after,.slot.match:after {content:"";position:absolute;inset:2px;z-index:3;border-radius:11px;box-shadow:inset 0 0 9px 2px #fff6bb,0 0 7px gold}
-.shard {z-index:6}
+.shatter {position:absolute;inset:0;width:384px;height:862px;z-index:6;pointer-events:none}
 @font-face{font-family:NorseText;src:url(assets/Norse-Regular.otf)}
 header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;background:linear-gradient(#0a1011,#182122 30%,#334142 74%,transparent);color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
 header>div {margin-top:27px}
@@ -99,17 +99,10 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 #moves {height:67px;overflow:hidden}
 .move-reel {display:block;white-space:pre;line-height:67px}
 .slot.match:after {
-  border:1.5px solid #efffff;
-  box-shadow:inset 0 0 4px 2px var(--neon),inset 0 0 13px var(--neon),
-    0 0 4px 1px var(--neon),0 0 10px var(--neon);
-  animation:ignite .27s ease-out both;
+  box-shadow:0 0 5px 1px var(--neon),0 0 12px var(--neon);
+  animation:ignite .3s ease-out both;
 }
-.slot.match .rune {filter:brightness(1.18) saturate(1.18);z-index:2}
-.rune svg {width:49px;height:49px;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.glyph {stroke:white;stroke-width:1.8;filter:drop-shadow(0 0 1px var(--neon)) drop-shadow(0 0 2px var(--neon)) drop-shadow(0 0 4px var(--neon));animation:ignite .26s both}
-.fracture {stroke:#fff;stroke-width:1.25;stroke-dasharray:50;filter:drop-shadow(0 0 .8px var(--neon)) drop-shadow(0 0 1.6px var(--neon)) drop-shadow(0 0 3px var(--neon));animation:split .24s .09s both}
-@keyframes split {from{stroke-dashoffset:50}to{stroke-dashoffset:0}}
-@keyframes ignite {from{opacity:.1}65%{opacity:1}80%{opacity:.78}to{opacity:1}}
+@keyframes ignite {from{opacity:0}30%{opacity:1}to{opacity:0}}
 .track i {display:block;position:relative;width:0;height:100%;border-radius:4px;transition:width .52s ease-out;
   background:linear-gradient(var(--glow),#fff 47%,var(--glow) 80%);
   box-shadow:0 0 3px var(--glow),0 0 8px 1px var(--glow)}
@@ -126,7 +119,7 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 .aiming .slot:not(.bear):hover .rune {filter:brightness(1.48)}
 .aiming .bear {cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
-  .slot.match:after,.glyph,.fracture {animation:none}
+  .slot.match:after {animation:none}
   .track i,#hammer:before,#pause::after,#pause:active::after {transition:none}
 }
 #playfield {transition:filter .32s ease,transform .32s ease}
