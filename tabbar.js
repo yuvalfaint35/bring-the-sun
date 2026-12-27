@@ -6,7 +6,7 @@
     { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=7', href: 'shop.html' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=5' },
     { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=5', href: 'index.html' },
-    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=8' },
+    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=9' },
     { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=6' }
   ];
   const css = `
