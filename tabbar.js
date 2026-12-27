@@ -10,9 +10,9 @@
     sessionStorage.removeItem('tabSlide');
   }catch{}
   const TABS = [
-    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=8', href: 'shop.html?tab=slide3' },
+    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=8', href: 'shop.html?tab=slide4' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=7' },
-    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=6', href: 'index.html?tab=slide3' },
+    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=6', href: 'index.html?tab=slide4' },
     { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=10' },
     { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=7' }
   ];

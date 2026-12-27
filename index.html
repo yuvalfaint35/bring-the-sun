@@ -119,8 +119,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
       <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">{{coins}}</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:267px;top:29px;width:55px;height:44px">
     </div>
-    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:grayscale(.7) brightness(.48) drop-shadow(0 4px 6px rgba(0,0,0,.5))">
-    <img aria-hidden="true" src="assets/hud_stone.png?v=6" alt="" style="position:absolute;left:146px;top:10px;width:98px;height:104px;clip-path:inset(0 0 calc(100% - {{sunPct}}%) 0);filter:brightness(1.18) saturate(1.2) drop-shadow(0 0 7px #ffac36)">
+    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))">
     <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">{{sunCount}}</span>
   </div>
 
@@ -215,6 +214,6 @@ function fit() { const s = Math.min(innerHeight / 880, innerWidth / 430); docume
 <script src="level-popup.js?v=4"></script>
 <script src="campaign.js?v=3"></script>
 
-<script src="game-ui.js?v=review1"></script>
-<script src="tabbar.js?v=20"></script>
+<script src="game-ui.js?v=review2"></script>
+<script src="tabbar.js?v=21"></script>
 </body></html>
