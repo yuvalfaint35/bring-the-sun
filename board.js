@@ -587,6 +587,50 @@ function showMallet(){
     {transform:'rotate(-6deg)',opacity:1}
   ],280);
 }
+// Visual-only impact ripple. Nearby stones react to the hit without changing
+// their positions in the grid or counting as matched/damaged tiles.
+function hammerShockwave(origin){
+  if(reduced) return;
+  const round=grid;
+  const cx=origin.slot.offsetLeft+24.5;
+  const cy=origin.slot.offsetTop+24.5;
+  const hue=glyphs[origin.type]?.[0] ?? '#bffff1';
+  for(const [index,diameter] of [220,325].entries()){
+    const ring=document.createElement('div');
+    ring.setAttribute('aria-hidden','true');
+    ring.style.cssText='position:absolute;left:'+cx+'px;top:'+cy+'px;width:54px;height:54px;'
+      +'box-sizing:border-box;border:3px solid '+hue+';border-radius:50%;pointer-events:none;z-index:8;'
+      +'box-shadow:0 0 8px 2px '+hue+',inset 0 0 12px '+hue+';'
+      +'background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);';
+    cells.append(ring);
+    const scale=diameter/54;
+    const animation=ring.animate([
+      {transform:'translate(-50%,-50%) scale(.32)',opacity:.95,offset:0},
+      {transform:'translate(-50%,-50%) scale(1.65)',opacity:.75,offset:.2},
+      {transform:'translate(-50%,-50%) scale('+scale+')',opacity:0}
+    ],{duration:480+index*125,delay:index*65,easing:'cubic-bezier(.15,.7,.25,1)'});
+    const cleanup=()=>ring.remove();
+    animation.onfinish=cleanup;
+    animation.oncancel=cleanup;
+  }
+  // The nudge travels outward and fades. Do not touch locked or active tiles.
+  for(const cell of round){
+    if(!cell || cell===origin || cell.locked || cell.type===null) continue;
+    const dx=cell.slot.offsetLeft+24.5-cx;
+    const dy=cell.slot.offsetTop+24.5-cy;
+    const distance=Math.hypot(dx,dy);
+    if(distance>175 || distance<1) continue;
+    const strength=1-distance/195;
+    const shift=4.7*strength;
+    const ux=dx/distance,uy=dy/distance;
+    cell.stone.animate([
+      {transform:'translate(0,0) scale(1)',filter:'brightness(1)',offset:0},
+      {transform:'translate('+ux*shift+'px,'+uy*shift+'px) scale(1.045)',filter:'brightness(1.65) drop-shadow(0 0 5px '+hue+')',offset:.32},
+      {transform:'translate('+(-ux*shift*.22)+'px,'+(-uy*shift*.22)+'px) scale(.99)',filter:'brightness(1.12)',offset:.72},
+      {transform:'translate(0,0) scale(1)',filter:'brightness(1)',offset:1}
+    ],{duration:390,delay:Math.max(0,(distance-35)*1.45),easing:'ease-out'});
+  }
+}
 async function strike(a){
   mallet.getAnimations().forEach(animation=>animation.cancel());
   const x=a.slot.offsetLeft+24-mallet.offsetLeft-54;
@@ -601,6 +645,7 @@ async function strike(a){
     {transform:pose(-73,-58,4),offset:.72,easing:'ease-in'},
     {transform:impact}
   ],490);
+  hammerShockwave(a);
   animate(mallet,[{transform:impact,opacity:1},{transform:pose(-34,-55,-14),opacity:0}],240)
     .then(hideMallet).catch(handleCancel);
 }
