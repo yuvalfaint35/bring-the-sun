@@ -121,7 +121,7 @@ class Component extends DCLogic {
     const YELLOW = 'assets/stone_yellow.png';
     const GREY = 'assets/stone-grey.png';
     const SHIELDS = ['assets/shield_1.png','assets/shield_2.png','assets/shield_3.png','assets/shield_4.png','assets/shield_5.png','assets/shield_6.png','assets/shield_7.png'];
-    const pts = [[160,1901],[224,1795],[155,1674],[190,1553],[205,1432],[150,1318],[125,1202],[210,1103],[202,982],[192,862],[190,738],[215,617],[190,494],[175,373],[140,260],[170,145]];
+    const pts = [[160,1901],[230,1795],[140,1674],[165,1553],[215,1432],[130,1318],[125,1202],[195,1103],[178,982],[205,862],[190,738],[210,617],[160,494],[212,373],[160,260],[165,145]];
     const level = Math.max(1, Math.min(16, Math.round(Number(this.props.level ?? 8))));
     const sel = level;
     const curY = pts[sel - 1][1];
@@ -131,7 +131,8 @@ class Component extends DCLogic {
       const cur = n === level && n > completed;          // the level the player is up to
       const locked = n > level;
       const picked = n === sel;
-      const size = picked ? 82 : 60;
+      const waterSizes = [62,48,48,50,52,46,44,48,44,50,54,48,46,44,44,44];
+      const size = waterSizes[i] + (picked ? 12 : 0);
       const score = progress.scores[i] || 0;
       let filter = locked ? 'grayscale(1) brightness(0.72) drop-shadow(0 4px 0 rgba(0,0,0,0.5))' : 'drop-shadow(0 4px 0 rgba(0,0,0,0.5))';
       if (picked) filter = 'drop-shadow(0 4px 0 rgba(0,0,0,0.5)) drop-shadow(0 0 3px #2EE6E8) drop-shadow(0 0 10px #2EE6E8)';
@@ -140,7 +141,7 @@ class Component extends DCLogic {
         left: pt[0] - size / 2, top: pt[1] - size / 2,
         delay: ((i * 0.53) % 3.2).toFixed(2),
         img: SHIELDS[i % 7],
-        fs: picked ? 33 : 24,
+        fs: picked ? 28 : 21,
         arrowC: score === 1 || score === 3,
         arrowL: score >= 2,
         arrowR: score >= 2,
