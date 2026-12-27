@@ -1,10 +1,31 @@
-/* Loaded in the <head> of every page with the tab bar (it must be there before the first paint).
-   Switching tabs (separate pages) crossfades the screen smoothly instead of flashing;
-   the HUD and the tab bar stay put. Browsers without cross-document view transitions just switch as before. */
+/* Directional transitions between Journey and Shop. */
 @view-transition{navigation:auto}
+:root{view-transition-name:none}
 #phone{view-transition-name:screen}
 .hud{view-transition-name:hud}
 .tabbar{view-transition-name:tabbar}
-::view-transition-group(*){animation-duration:.3s}
-::view-transition-old(screen),::view-transition-new(screen){animation-duration:.3s;animation-timing-function:ease-in-out}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.7,.22,1)}
+::view-transition-image-pair(screen){overflow:clip;isolation:isolate}
+::view-transition-old(screen),::view-transition-new(screen){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.7,.22,1)}
+@keyframes screen-out-left{to{transform:translateX(-100%)}}
+@keyframes screen-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes screen-out-right{to{transform:translateX(100%)}}
+@keyframes screen-in-left{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+html[data-slide="left"]::view-transition-old(screen){animation-name:screen-out-right;mix-blend-mode:normal}
+html[data-slide="left"]::view-transition-new(screen){animation-name:screen-in-left;mix-blend-mode:normal}
+html[data-slide="right"]::view-transition-old(screen){animation-name:screen-out-left;mix-blend-mode:normal}
+html[data-slide="right"]::view-transition-new(screen){animation-name:screen-in-right;mix-blend-mode:normal}
+/* The HUD and navigation stay in place. */
+::view-transition-group(hud),::view-transition-group(tabbar){animation:none}
+::view-transition-old(hud),::view-transition-old(tabbar){display:none}
+::view-transition-new(hud),::view-transition-new(tabbar){animation:none;mix-blend-mode:normal}
+.tabbar .tab.tab-pulse::after{
+ content:"";position:absolute;inset:2px;border-radius:7px 7px 0 0;pointer-events:none;
+ border:2px solid #ffd478;box-shadow:inset 0 0 12px #ffc452,0 0 12px #ffc452;
+ animation:tab-gold-pulse .24s ease-out both
+}
+@keyframes tab-gold-pulse{0%{opacity:0;transform:scale(.88)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){
+ @view-transition{navigation:none}
+ .tabbar .tab.tab-pulse::after{animation:none}
+}
