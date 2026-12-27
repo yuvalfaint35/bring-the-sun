@@ -142,7 +142,7 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 #playfield {transition:filter .32s ease,transform .32s ease}
 #playfield.blurred {filter:blur(3.3px) brightness(.77);transform:scale(1.018)}
 #outcome {position:absolute;inset:8px 0;z-index:30}
-#tablet {position:absolute;inset:0 0 138px;animation:reveal .54s .26s both;transform-origin:50% 54%}
+#tablet {position:absolute;inset:0 0 138px;animation:reveal .32s 0s both;transform-origin:50% 54%}
 @keyframes reveal {
   0% {opacity:0;transform:translateY(-52px) scale(.78)}
   62% {opacity:1;transform:translateY(4px) scale(1.026)}
