@@ -3,11 +3,11 @@
 // Use: <nav class="tabbar" data-active="journey"></nav> anywhere inside #phone, then load this file.
 (function () {
   const TABS = [
-    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=7', href: 'shop.html' },
-    { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=5' },
-    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=5', href: 'index.html' },
-    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=9' },
-    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=6' }
+    { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=8', href: 'shop.html' },
+    { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=6' },
+    { id: 'journey', label: 'JOURNEY', img: 'assets/tab_journey.png?v=6', href: 'index.html' },
+    { id: 'team', label: 'TEAM', img: 'assets/tab_team.png?v=10' },
+    { id: 'settings', label: 'SETTINGS', img: 'assets/tab_settings.png?v=7' }
   ];
   const css = `
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;gap:2px;padding:0;
@@ -16,7 +16,7 @@
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:7px 7px 0 0;
   background:linear-gradient(180deg,#ae9a77 0,#9b8764 3px,#937e5c 40%,#8a7656 75%,#6d5b3e 100%);
   box-shadow:inset 0 1px 0 rgba(255,240,205,.35),inset 0 -2px 0 rgba(0,0,0,.18);transition:background .35s ease}
-.tabbar .tab img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));transition:transform .3s ease}
+.tabbar .tab img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));transition:transform .3s ease}
 /* JOURNEY keeps its big size on every screen */
 .tabbar .tab[data-tab=journey]{flex-grow:1.42}
 .tabbar .tab[data-tab=journey] img{width:58px;height:58px;translate:0 -14px;margin-bottom:-14px}
