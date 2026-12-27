@@ -87,14 +87,16 @@
 .shard {position:absolute;left:0;top:0;width:49px;height:49px;z-index:6;pointer-events:none;will-change:transform,filter}
 .shard-face {position:absolute;left:0;top:0;pointer-events:none}
 @font-face{font-family:NorseText;src:url(assets/Norse-Regular.otf)}
-/* Blend the HUD into the board instead of drawing a rectangular strip. */
+/* Blend the HUD backing into the artwork without fading labels or counters. */
 header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;
+  background:none;color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
+header::before {content:"";position:absolute;inset:-18px 0 -22px;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse 74% 106% at 50% 0%,rgba(9,22,24,.80) 0%,rgba(15,31,33,.49) 47%,rgba(15,31,33,0) 100%),
-    linear-gradient(to bottom,rgba(4,12,15,.48),rgba(6,17,19,.15) 62%,transparent 100%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
-  color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
+    radial-gradient(ellipse 78% 95% at 50% 0%,rgba(8,21,23,.79) 0%,rgba(13,30,31,.49) 50%,transparent 100%),
+    linear-gradient(to bottom,rgba(4,12,15,.45),rgba(6,17,19,.13) 63%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%)}
+header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header>div:first-child {transform:translateX(-9px)}
 header output {display:block;font:49px/67px Norse}
