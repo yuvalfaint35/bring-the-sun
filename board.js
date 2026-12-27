@@ -337,6 +337,16 @@ async function shatter(a){
   await animate(a.stone,[{scale:1},{scale:1.08,offset:.6},{scale:.97},{scale:1.05}],250);
   a.slot.classList.remove('match');
   a.stone.replaceChildren();
+  // A short shockwave makes the impact read as a blast, not a simple fade.
+  const burst=document.createElement('div');
+  burst.setAttribute('aria-hidden','true');
+  burst.style.cssText='position:absolute;left:0;top:0;width:49px;height:49px;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,#fff 0%,var(--neon) 20%,transparent 68%);';
+  a.slot.append(burst);
+  const impact=animate(burst,[
+    {transform:'scale(.45)',opacity:1,filter:'brightness(2.5)'},
+    {transform:'scale(1.5)',opacity:.85,offset:.17},
+    {transform:'scale(4.5)',opacity:0,filter:'brightness(1)'}
+  ],reduced?25:420).finally(()=>burst.remove());
   const pieces=rays.map((r,i)=>{
     const next=rays[(i+1)%rays.length];
     const shard=a.stone.cloneNode();
@@ -345,20 +355,25 @@ async function shatter(a){
     shard.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
     shard.style.transformOrigin=r.mx+'px '+r.my+'px';
     a.slot.append(shard);
-    const dx=(r.x+next.x-2*cx)*randomBetween(1.5,4)+randomBetween(-24,24);
-    const vy=(r.y+next.y-2*cy)*2-randomBetween(100,360);
-    const end=650-a.y*49;
-    const spin=randomBetween(-560,560);
+    // Launch shards much farther outward, then let gravity pull them down.
+    const angle=Math.atan2(r.y+next.y-2*cy,r.x+next.x-2*cx);
+    const force=randomBetween(155,330);
+    const dx=Math.cos(angle)*force+randomBetween(-40,40);
+    const vy=Math.sin(angle)*force-randomBetween(180,380);
+    const end=730-a.y*49;
+    const spin=randomBetween(-1080,1080);
     const frames=Array.from({length:21},(_,j)=>{
       const t=j/20;
-      return {transform:move(dx*t,vy*t+(end-vy)*t*t)+' rotate('+spin*t+'deg)',
-        filter:'brightness('+(1+Math.max(0,1-5*t)*2)+')'};
+      const arcY=vy*t+(end-vy)*t*t;
+      return {transform:move(dx*t,arcY)+' rotate('+spin*t+'deg) scale('+(1-.25*t)+')',
+        opacity:t<.74?1:Math.max(0,(1-t)/.26),
+        filter:'brightness('+(1+Math.max(0,1-5*t)*3)+')'};
     });
-    return animate(shard,frames,randomBetween(620,960),randomBetween(0,55)).then(()=>shard.remove());
+    return animate(shard,frames,randomBetween(930,1190),randomBetween(0,35)).finally(()=>shard.remove());
   });
   a.stone.hidden=true;
   a.type=null;
-  await Promise.all(pieces);
+  await Promise.all([...pieces,impact]);
 }
 function breakRow(hits){return Promise.all(hits.map(shatter))}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
