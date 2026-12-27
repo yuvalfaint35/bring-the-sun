@@ -26,7 +26,7 @@
 .tabbar .tab img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));transition:transform .3s ease,translate .3s ease}
 /* JOURNEY keeps its big size on every screen */
 .tabbar .tab[data-tab=journey]{flex-grow:1.42}
-.tabbar .tab[data-tab=journey] img{width:58px;height:58px}
+.tabbar .tab[data-tab=journey] img{width:74px;height:74px;flex:none}
 /* the map art is drawn on a slant: straighten it while its tab is not selected */
 .tabbar .tab[data-tab=journey]:not(.on) img{transform:rotate(6deg)}
 /* the two helmets are a wide drawing: give them more width so they match the other icons */
@@ -35,7 +35,7 @@
 .tabbar .tab.on{background:linear-gradient(180deg,#e0cca5 0,#c9b48e 3px,#bea983 40%,#b29c75 75%,#8f7a58 100%)}
 /* the selected tab lifts its icon to make room for its name */
 .tabbar .tab.on img{transform:rotate(-8deg);translate:0 -10px}
-.tabbar .tab[data-tab=journey].on img{translate:0 -18px}
+.tabbar .tab[data-tab=journey].on img{translate:0 -21px}
 .tabbar .tab.on .tl{opacity:1}
 @media (prefers-reduced-motion:reduce){.tabbar *{animation:none!important;transition:none!important}}
 .tabbar .tab:not(.on):active img{transform:scale(.92)}
