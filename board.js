@@ -417,11 +417,52 @@ function schedule(stones,action){
     return advance();
   }).catch(handleCancel);
 }
-async function clearHits(hits){
-  const count=hits.filter(a=>a.type===config.rune).length;
+let targetShake;
+function celebrateTarget(targets){
+  if(!targets.length || reduced) return Promise.resolve();
+  const color=glyphs[config.rune][0];
+  // Shake the entire board layer. Grid coordinates and input stay unchanged.
+  targetShake?.cancel();
+  targetShake=cells.animate([
+    {transform:'translate(0,0)'},
+    {transform:'translate(-4px,2px) rotate(-.35deg)',offset:.12},
+    {transform:'translate(5px,-3px) rotate(.4deg)',offset:.25},
+    {transform:'translate(-4px,2px) rotate(-.3deg)',offset:.4},
+    {transform:'translate(3px,-2px)',offset:.55},
+    {transform:'translate(-2px,1px)',offset:.72},
+    {transform:'translate(0,0)'}
+  ],{duration:520,easing:'ease-out'});
+  const flashes=targets.map(a=>{
+    const light=document.createElement('div');
+    light.setAttribute('aria-hidden','true');
+    light.style.cssText='position:absolute;inset:1px;z-index:5;pointer-events:none;border-radius:10px;'
+      +'background:radial-gradient(ellipse,white 0%,transparent 26%);'
+      +'box-shadow:inset 0 0 12px 3px '+color+',0 0 12px 3px '+color+';';
+    a.slot.append(light);
+    const flash=light.animate([
+      {opacity:0,transform:'scale(.9)'},
+      {opacity:1,transform:'scale(1.07)',offset:.25},
+      {opacity:.75,transform:'scale(1.02)',offset:.55},
+      {opacity:0,transform:'scale(1.18)'}
+    ],{duration:590,easing:'ease-out'});
+    return flash.finished.catch(()=>{}).finally(()=>light.remove());
+  });
+  const goal=document.getElementById('runeGoal');
+  const pulse=goal.animate([
+    {filter:'brightness(1)',scale:1},
+    {filter:'brightness(1.8) drop-shadow(0 0 7px '+color+')',scale:1.16,offset:.3},
+    {filter:'brightness(1)',scale:1}
+  ],{duration:550,easing:'ease-out'});
+  return Promise.all([...flashes,pulse.finished.catch(()=>{}),targetShake.finished.catch(()=>{})]);
+}
+async function clearHits(hits,matched=true){
+  const targets=hits.filter(a=>a.type===config.rune);
+  const celebration=matched && hits.length>=3 && runes<config.target
+    ? celebrateTarget(targets) : Promise.resolve();
   await breakRow(hits);
-  runes=Math.min(config.target,runes+count);
+  runes=Math.min(config.target,runes+targets.length);
   updatePanel();
+  await celebration;
 }
 async function refill(col){
   const remaining=col.filter(a=>a.type!==null).map(a=>({type:a.type,y:a.y}));
@@ -683,7 +724,7 @@ async function smash(a){
     hammer.disabled=charges===0;
     cells.classList.remove("aiming");
     busy=false;
-    await clearHits([a]);
+    await clearHits([a],false);
   });
 }
 function handleCancel(err){if(err!==cancelled) throw err}
