@@ -1,6 +1,15 @@
 #game {position:fixed;inset:0;background:#080e0e;z-index:5}
 #scene {position:absolute;left:50%;top:50%;width:384px;height:862px;overflow:hidden}
 #playfield {position:absolute;inset:0;background:url(assets/game-board.png) center/cover}
+/* Extend the clean sky (y=138..184) over the counters printed into the artwork.
+   Anchor it at y=184 so the landscape meets the original at exactly the same row. */
+#playfield::before {
+  content:"";position:absolute;inset:0 0 auto;height:184px;pointer-events:none;
+  background:url(assets/game-board.png) center top/100% auto no-repeat;
+  transform-origin:center bottom;transform:scaleY(4);
+  -webkit-mask-image:linear-gradient(#000 173px,transparent 184px);
+  mask-image:linear-gradient(#000 173px,transparent 184px);
+}
 /* The source artwork has stones baked in between y=268 and y=612. */
 .mist {
   position:absolute;inset:0;overflow:hidden;pointer-events:none;
@@ -69,7 +78,12 @@
   #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
-#menu:not([hidden]) {position:absolute;inset:0;display:grid;align-content:center;justify-content:center;gap:14px;background:#03100ee0}
+/* Dim the full scene on pause. Padding keeps the controls in their original positions. */
+#menu:not([hidden]) {
+  position:absolute;inset:0;padding-top:150px;display:grid;align-content:center;justify-content:center;gap:14px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.56),rgba(0,0,0,.84) 270px);
+}
+#playfield:has(#menu:not([hidden])) header>div {z-index:21}
 #menu button {
   position:relative;isolation:isolate;width:210px;height:51px;padding:0;
   font:700 25px/1 Norse;color:white;background:transparent;border:0;
@@ -90,12 +104,11 @@
 /* Blend the HUD backing into the artwork without fading labels or counters. */
 header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;
   background:none;color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
-/* Cover the HUD painted into the background artwork. Fade only below it. */
-header::before {content:"";position:absolute;inset:-18px 0 -55px;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(ellipse 90% 100% at 50% 0%,#101e21 0%,#142629 65%,#192d30 100%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
+header::before {
+  content:"";position:absolute;inset:-18px 0 -55px;pointer-events:none;z-index:0;
+  background:linear-gradient(to bottom,#000,rgba(0,0,0,.73) 38%,rgba(0,0,0,.32) 66%,
+    rgba(0,0,0,.08) 86%,transparent);
+}
 header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header>div:first-child {transform:translateX(-9px)}
@@ -105,7 +118,6 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 .track {width:38px;height:4px;margin:5px auto 6px;background:#081313;border-radius:4px}
 #runeGoal {--glow:#14fff1}
 #result {font:36px Norse;color:white;text-align:center}
-#menu:not([hidden]) {top:150px}
 #moves {height:67px;overflow:hidden}
 .move-reel {display:block;white-space:pre;line-height:67px}
 .slot.match:after {
