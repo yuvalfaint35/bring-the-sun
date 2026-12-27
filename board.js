@@ -349,11 +349,16 @@ async function shatter(a){
   ],reduced?25:420).finally(()=>burst.remove());
   const pieces=rays.map((r,i)=>{
     const next=rays[(i+1)%rays.length];
-    const shard=a.stone.cloneNode();
-    shard.classList.add('shard');
+    // Keep the fragment clipping on its face so the outer wrapper can glow
+    // around the broken silhouette rather than a square tile boundary.
+    const shard=document.createElement('div');
+    shard.className='shard';
+    const face=a.stone.cloneNode();
+    face.classList.add('shard-face');
     const points=[[cx,cy],[r.mx,r.my],[r.x,r.y],[next.x,next.y],[next.mx,next.my]];
-    shard.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
+    face.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
     shard.style.transformOrigin=r.mx+'px '+r.my+'px';
+    shard.append(face);
     a.slot.append(shard);
     // Launch shards much farther outward, then let gravity pull them down.
     const angle=Math.atan2(r.y+next.y-2*cy,r.x+next.x-2*cx);
@@ -364,10 +369,16 @@ async function shatter(a){
     const spin=randomBetween(-1080,1080);
     const frames=Array.from({length:21},(_,j)=>{
       const t=j/20;
-      const arcY=vy*t+(end-vy)*t*t;
-      return {transform:move(dx*t,arcY)+' rotate('+spin*t+'deg) scale('+(1-.25*t)+')',
+      // Hold the newborn fragments in a brief neon flash, then launch.
+      const flight=Math.max(0,(t-.08)/.92);
+      const arcY=vy*flight+(end-vy)*flight*flight;
+      const glow=Math.max(0,1-t/.72);
+      const halo=glow>0
+        ? ' drop-shadow(0 0 '+(2+glow*4)+'px '+color+') drop-shadow(0 0 '+(3+glow*9)+'px '+color+')'
+        : '';
+      return {transform:move(dx*flight,arcY)+' rotate('+(spin*flight)+'deg) scale('+(1-.25*flight)+')',
         opacity:t<.74?1:Math.max(0,(1-t)/.26),
-        filter:'brightness('+(1+Math.max(0,1-5*t)*3)+')'};
+        filter:'brightness('+(1+glow*1.75)+') saturate('+(1+glow*.8)+')'+halo};
     });
     return animate(shard,frames,randomBetween(930,1190),randomBetween(0,35)).finally(()=>shard.remove());
   });
