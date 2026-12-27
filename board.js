@@ -509,20 +509,22 @@ function celebrateTarget(targets){
     {transform:'none',offset:1}
   ],{duration:850,easing:'linear'});
   const effects=[targetShake.finished.catch(()=>{})];
-  const origin=targets[0];
-  for(let i=0;i<2;i++){
-    const wave=document.createElement('div');
-    wave.setAttribute('aria-hidden','true');
-    wave.style.cssText='position:absolute;left:'+(origin.x*49+20.5+24.5)+'px;top:'+(268+origin.y*49.1+24.5)+'px;'
-      +'width:90px;height:90px;z-index:8;pointer-events:none;border-radius:50%;border:3px solid '+color+';'
-      +'box-shadow:0 0 12px 3px '+color+',inset 0 0 14px '+color+';';
-    cells.append(wave);
-    const ring=wave.animate([
-      {transform:'translate(-50%,-50%) scale(.25)',opacity:1},
-      {transform:'translate(-50%,-50%) scale(1.25)',opacity:.9,offset:.25},
-      {transform:'translate(-50%,-50%) scale(5.2)',opacity:0}
-    ],{duration:620,delay:i*95,easing:'ease-out'});
-    effects.push(ring.finished.catch(()=>{}).finally(()=>wave.remove()));
+  // Each matched target emits its own expanding pair of rings.
+  for(const origin of targets){
+    for(let i=0;i<2;i++){
+      const wave=document.createElement('div');
+      wave.setAttribute('aria-hidden','true');
+      wave.style.cssText='position:absolute;left:'+(origin.x*49+20.5+24.5)+'px;top:'+(268+origin.y*49.1+24.5)+'px;'
+        +'width:90px;height:90px;z-index:8;pointer-events:none;border-radius:50%;border:3px solid '+color+';'
+        +'box-shadow:0 0 12px 3px '+color+',inset 0 0 14px '+color+';';
+      cells.append(wave);
+      const ring=wave.animate([
+        {transform:'translate(-50%,-50%) scale(.25)',opacity:1},
+        {transform:'translate(-50%,-50%) scale(1.25)',opacity:.9,offset:.25},
+        {transform:'translate(-50%,-50%) scale(5.2)',opacity:0}
+      ],{duration:620,delay:i*95,easing:'ease-out'});
+      effects.push(ring.finished.catch(()=>{}).finally(()=>wave.remove()));
+    }
   }
   for(const a of targets){
     const light=document.createElement('div');
