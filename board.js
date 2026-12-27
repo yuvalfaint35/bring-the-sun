@@ -620,15 +620,19 @@ function hammerShockwave(origin){
     const dy=cell.slot.offsetTop+24.5-cy;
     const distance=Math.hypot(dx,dy);
     if(distance>175 || distance<1) continue;
-    const strength=1-distance/195;
-    const shift=4.7*strength;
+    // Visibly push the first two rings of stones away from the hit.
+    // A 3px displacement reads as no motion at phone scale; use 10-18px.
+    const strength=Math.max(.18,1-distance/225);
+    const shift=7+15*strength;
     const ux=dx/distance,uy=dy/distance;
     cell.stone.animate([
       {transform:'translate(0,0) scale(1)',filter:'brightness(1)',offset:0},
-      {transform:'translate('+ux*shift+'px,'+uy*shift+'px) scale(1.045)',filter:'brightness(1.65) drop-shadow(0 0 5px '+hue+')',offset:.32},
-      {transform:'translate('+(-ux*shift*.22)+'px,'+(-uy*shift*.22)+'px) scale(.99)',filter:'brightness(1.12)',offset:.72},
+      {transform:'translate('+(ux*shift*.42)+'px,'+(uy*shift*.42)+'px) scale(1.06)',filter:'brightness(1.45) drop-shadow(0 0 4px '+hue+')',offset:.15},
+      {transform:'translate('+(ux*shift)+'px,'+(uy*shift)+'px) scale(1.08)',filter:'brightness(1.85) drop-shadow(0 0 8px '+hue+')',offset:.36},
+      {transform:'translate('+(ux*shift*.85)+'px,'+(uy*shift*.85)+'px) scale(1.04)',filter:'brightness(1.25)',offset:.58},
+      {transform:'translate('+(-ux*shift*.16)+'px,'+(-uy*shift*.16)+'px) scale(.98)',filter:'brightness(1)',offset:.85},
       {transform:'translate(0,0) scale(1)',filter:'brightness(1)',offset:1}
-    ],{duration:390,delay:Math.max(0,(distance-35)*1.45),easing:'ease-out'});
+    ],{duration:650,delay:Math.max(0,(distance-42)*1.15),easing:'ease-out'});
   }
 }
 async function strike(a){
