@@ -90,12 +90,12 @@
 /* Blend the HUD backing into the artwork without fading labels or counters. */
 header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;
   background:none;color:white;font:18px/24px NorseText;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
-header::before {content:"";position:absolute;inset:-18px 0 -22px;pointer-events:none;z-index:0;
+/* Cover the HUD painted into the background artwork. Fade only below it. */
+header::before {content:"";position:absolute;inset:-18px 0 -55px;pointer-events:none;z-index:0;
   background:
-    radial-gradient(ellipse 78% 95% at 50% 0%,rgba(8,21,23,.79) 0%,rgba(13,30,31,.49) 50%,transparent 100%),
-    linear-gradient(to bottom,rgba(4,12,15,.45),rgba(6,17,19,.13) 63%,transparent 100%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%)}
+    radial-gradient(ellipse 90% 100% at 50% 0%,#101e21 0%,#142629 65%,#192d30 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
 header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header>div:first-child {transform:translateX(-9px)}
