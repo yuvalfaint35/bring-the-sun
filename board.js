@@ -205,8 +205,12 @@ function finishRound(){
   updatePanel();
   const score=won ? (moves>=8?3:moves>=3?2:1) : 0;
   notifyMap('state',score);
-  displayResult(true,won);
-  resultSound(won);
+  const round=grid;
+  finishBurst(round).then(()=>{
+    if(grid!==round || !ended) return;
+    displayResult(true,won);
+    resultSound(won);
+  }).catch(handleCancel);
   return true;
 }
 function runLengths(board=grid){
@@ -386,6 +390,75 @@ async function shatter(a){
   a.type=null;
   await Promise.all([...pieces,impact]);
 }
+// Visual-only finale. Restore the stones afterwards so an extra move can
+// continue the same board following a failed round.
+async function finishBurst(round){
+  if(reduced) return;
+  const stones=round.filter(a=>a && a.type!==null && !a.stone.hidden);
+  for(let i=stones.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [stones[i],stones[j]]=[stones[j],stones[i]];
+  }
+  async function burstStone(a,index){
+    await new Promise(resolve=>setTimeout(resolve,index*28));
+    if(grid!==round || !ended) return;
+    const color=glyphs[a.type]?.[0] ?? '#ff4850';
+    const {cx,cy,rays}=cracks();
+    const crack=document.createElement('div');
+    crack.style.cssText='position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:9px;box-shadow:inset 0 0 9px 2px '+color+',0 0 8px '+color;
+    const lines=rays.map(r=>'M'+cx+' '+cy+'L'+r.mx+' '+r.my+' '+r.x+' '+r.y).join('');
+    crack.innerHTML='<svg viewBox="0 0 49 49" width="49" height="49"><path d="'+lines+'" fill="none" stroke="white" stroke-width="1.4" style="filter:drop-shadow(0 0 3px '+color+')"/></svg>';
+    a.slot.append(crack);
+    const debris=[];
+    try{
+      await animate(a.stone,[
+        {transform:'none',filter:'brightness(1.05)'},
+        {transform:'translate(-2px,1px) rotate(-2deg)',offset:.25},
+        {transform:'translate(3px,-1px) rotate(3deg)',offset:.5},
+        {transform:'translate(-3px,1px) rotate(-3deg)',offset:.75},
+        {transform:'none',filter:'brightness(2)'}
+      ],145);
+      crack.remove();
+      const flash=document.createElement('div');
+      flash.style.cssText='position:absolute;inset:0;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,white 0%,'+color+' 22%,transparent 68%);';
+      a.slot.append(flash);
+      debris.push(flash);
+      const effects=[animate(flash,[
+        {transform:'scale(.5)',opacity:1},
+        {transform:'scale(1.5)',opacity:.9,offset:.22},
+        {transform:'scale(3.5)',opacity:0}
+      ],300)];
+      for(const [i,r] of rays.entries()){
+        const next=rays[(i+1)%rays.length];
+        const shard=document.createElement('div');
+        shard.className='shard';
+        const face=a.stone.cloneNode();
+        face.classList.add('shard-face');
+        const points=[[cx,cy],[r.mx,r.my],[r.x,r.y],[next.x,next.y],[next.mx,next.my]];
+        face.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
+        shard.append(face);
+        a.slot.append(shard);
+        debris.push(shard);
+        const angle=Math.atan2(r.y+next.y-2*cy,r.x+next.x-2*cx);
+        const dx=Math.cos(angle)*randomBetween(85,185);
+        const dy=Math.sin(angle)*randomBetween(85,150)-randomBetween(35,105);
+        const spin=randomBetween(-420,420);
+        effects.push(animate(shard,[
+          {transform:'none',filter:'brightness(2) drop-shadow(0 0 6px '+color+')',opacity:1},
+          {transform:move(dx*.52,dy*.68)+' rotate('+spin*.5+'deg)',filter:'brightness(1.5) drop-shadow(0 0 3px '+color+')',opacity:1,offset:.45},
+          {transform:move(dx,dy+115)+' rotate('+spin+'deg) scale(.55)',filter:'brightness(1)',opacity:0}
+        ],randomBetween(470,620)));
+      }
+      a.stone.style.visibility='hidden';
+      await Promise.all(effects);
+    }finally{
+      crack.remove();
+      debris.forEach(el=>el.remove());
+      a.stone.style.visibility='';
+    }
+  }
+  await Promise.all(stones.map(burstStone));
+}
 function breakRow(hits){return Promise.all(hits.map(shatter))}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
 // Reserve only the stones in this action. Other areas can resolve independently.
@@ -420,40 +493,60 @@ function schedule(stones,action){
 let targetShake;
 function celebrateTarget(targets){
   if(!targets.length || reduced) return Promise.resolve();
-  const color=glyphs[config.rune][0];
-  // Shake the entire board layer. Grid coordinates and input stay unchanged.
+  const color=config.rune===0?'#43ff69':glyphs[config.rune][0];
+  // Move the artwork, mist and grid together so the whole board reacts.
   targetShake?.cancel();
-  targetShake=cells.animate([
-    {transform:'translate(0,0)'},
-    {transform:'translate(-4px,2px) rotate(-.35deg)',offset:.12},
-    {transform:'translate(5px,-3px) rotate(.4deg)',offset:.25},
-    {transform:'translate(-4px,2px) rotate(-.3deg)',offset:.4},
-    {transform:'translate(3px,-2px)',offset:.55},
-    {transform:'translate(-2px,1px)',offset:.72},
-    {transform:'translate(0,0)'}
-  ],{duration:520,easing:'ease-out'});
-  const flashes=targets.map(a=>{
+  targetShake=playfield.animate([
+    {transform:'scale(1.07) translate(0,0)',offset:0},
+    {transform:'scale(1.07) translate(-10px,5px) rotate(-.7deg)',offset:.10},
+    {transform:'scale(1.07) translate(12px,-6px) rotate(.8deg)',offset:.20},
+    {transform:'scale(1.07) translate(-9px,4px) rotate(-.6deg)',offset:.31},
+    {transform:'scale(1.07) translate(8px,-4px) rotate(.5deg)',offset:.43},
+    {transform:'scale(1.07) translate(-6px,3px) rotate(-.35deg)',offset:.56},
+    {transform:'scale(1.07) translate(4px,-2px)',offset:.69},
+    {transform:'scale(1.07) translate(-2px,1px)',offset:.81},
+    {transform:'scale(1.035) translate(0,0)',offset:.92},
+    {transform:'none',offset:1}
+  ],{duration:850,easing:'linear'});
+  const effects=[targetShake.finished.catch(()=>{})];
+  const origin=targets[0];
+  for(let i=0;i<2;i++){
+    const wave=document.createElement('div');
+    wave.setAttribute('aria-hidden','true');
+    wave.style.cssText='position:absolute;left:'+(origin.x*49+20.5+24.5)+'px;top:'+(268+origin.y*49.1+24.5)+'px;'
+      +'width:90px;height:90px;z-index:8;pointer-events:none;border-radius:50%;border:3px solid '+color+';'
+      +'box-shadow:0 0 12px 3px '+color+',inset 0 0 14px '+color+';';
+    cells.append(wave);
+    const ring=wave.animate([
+      {transform:'translate(-50%,-50%) scale(.25)',opacity:1},
+      {transform:'translate(-50%,-50%) scale(1.25)',opacity:.9,offset:.25},
+      {transform:'translate(-50%,-50%) scale(5.2)',opacity:0}
+    ],{duration:620,delay:i*95,easing:'ease-out'});
+    effects.push(ring.finished.catch(()=>{}).finally(()=>wave.remove()));
+  }
+  for(const a of targets){
     const light=document.createElement('div');
     light.setAttribute('aria-hidden','true');
-    light.style.cssText='position:absolute;inset:1px;z-index:5;pointer-events:none;border-radius:10px;'
-      +'background:radial-gradient(ellipse,white 0%,transparent 26%);'
-      +'box-shadow:inset 0 0 12px 3px '+color+',0 0 12px 3px '+color+';';
+    light.style.cssText='position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:10px;mix-blend-mode:screen;'
+      +'background:radial-gradient(ellipse,white 0%,'+color+' 30%,transparent 75%);'
+      +'box-shadow:inset 0 0 12px 3px '+color+',0 0 18px 5px '+color+';';
     a.slot.append(light);
     const flash=light.animate([
       {opacity:0,transform:'scale(.9)'},
-      {opacity:1,transform:'scale(1.07)',offset:.25},
-      {opacity:.75,transform:'scale(1.02)',offset:.55},
-      {opacity:0,transform:'scale(1.18)'}
-    ],{duration:590,easing:'ease-out'});
-    return flash.finished.catch(()=>{}).finally(()=>light.remove());
-  });
+      {opacity:1,transform:'scale(1.15)',offset:.22},
+      {opacity:.85,transform:'scale(1.06)',offset:.55},
+      {opacity:0,transform:'scale(1.3)'}
+    ],{duration:740,easing:'ease-out'});
+    effects.push(flash.finished.catch(()=>{}).finally(()=>light.remove()));
+  }
   const goal=document.getElementById('runeGoal');
   const pulse=goal.animate([
     {filter:'brightness(1)',scale:1},
-    {filter:'brightness(1.8) drop-shadow(0 0 7px '+color+')',scale:1.16,offset:.3},
+    {filter:'brightness(2.3) drop-shadow(0 0 9px '+color+')',scale:1.25,offset:.3},
     {filter:'brightness(1)',scale:1}
-  ],{duration:550,easing:'ease-out'});
-  return Promise.all([...flashes,pulse.finished.catch(()=>{}),targetShake.finished.catch(()=>{})]);
+  ],{duration:700,easing:'ease-out'});
+  effects.push(pulse.finished.catch(()=>{}));
+  return Promise.all(effects);
 }
 async function clearHits(hits,matched=true){
   const targets=hits.filter(a=>a.type===config.rune);
