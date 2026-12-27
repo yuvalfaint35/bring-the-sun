@@ -29,11 +29,17 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .card.stone.alt::before{background-image:url(assets/stone_card_2.png)}
 .card.stone.locked::before{filter:none}
 #starter.stone{background-image:url(assets/stone_panel_wide.png);border-width:18px 20px}
-/* dark button with white border — as NEXT LEVEL */
-.dark{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;font-weight:700;line-height:1;transition:transform .12s}
+/* painted stone buttons: green = buy, slate = secondary or locked, red = close */
+.dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:3px #10281e;paint-order:stroke fill}
+.dark[data-buy=starter]{background-image:url(assets/buttons/buy_starter.png);-webkit-text-stroke-width:4px}
+#dlgYes{background-image:url(assets/buttons/confirm.png)}
+#dlg .cancel{background-image:url(assets/buttons/cancel.png);-webkit-text-stroke-color:#1b242e}
+#backToLevel{background-image:url(assets/buttons/close.png)}
+.locked .dark{background-image:url(assets/buttons/buy_locked.png);filter:none;-webkit-text-stroke-color:#1b242e}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
 .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
-.dark:active{transform:translateY(2px) scale(.97)}
+.dark:active,#dlg .cancel:active{transform:translateY(2px) scale(.97)}
 .small{font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
 .label{font-size:16px;color:rgba(231,222,179,.85);letter-spacing:1px;margin:27px 4px 7px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 
@@ -55,7 +61,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .badge.on{opacity:1;transform:scale(1)}
 .locked{filter:grayscale(1) brightness(.62)}
 .card .icon img.zero{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.35));transition:filter .35s}
-.locked .buy{color:#b7bcbc;cursor:default;font-size:13px}
+.locked .buy{cursor:default;font-size:13px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
 
 /* modal */
@@ -68,7 +74,6 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #dlg .row{display:flex;gap:10px}
 #dlg .row button{flex:1;height:46px;font-size:19px}
 #dlg .row .dark{display:flex;align-items:center;justify-content:center;gap:5px}
-#dlg .cancel{position:relative;isolation:isolate;color:#2E4744}
 
 #toast{position:absolute;left:50%;top:138px;transform:translate(-50%,-10px);background:#172221;border:2px solid #fff;border-radius:14px;
   padding:9px 16px 6px;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;z-index:30;pointer-events:none}
@@ -116,7 +121,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
   <!-- X back to the level popup, only when the shop was opened from it -->
   <button id="backToLevel" class="dark" aria-label="Back to the level" style="position:absolute;right:16px;top:86px;width:40px;height:40px;z-index:5;display:none;align-items:center;justify-content:center">
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#FFF4DA" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
   </button>
 
   <div id="scroll">
@@ -204,8 +209,6 @@ $('boosters').innerHTML = BOOSTERS.map((b) =>
 ['hammer', 'spear', 'chain'].forEach((id) => { if (owned[id] > 0) { $('badge-' + id).textContent = owned[id]; $('badge-' + id).classList.add('on'); $('icon-' + id).classList.remove('zero'); } });
 
 function roughAll() {
-  document.querySelectorAll('.dark').forEach((b) => roughen(b, b.disabled ? { fill: '#2a2f2f', stroke: '#8a8f8f' } : {}));
-  roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' });
   document.querySelectorAll('.badge.on').forEach((b) => roughen(b, { r: 15, amp: 1.2, sw: 2.4 }));
 }
 
@@ -263,7 +266,7 @@ function ask(id) {
   // the confirm button shows the price itself
   $('dlgYes').innerHTML = b ? '<img class="bagmini" src="' + BAG + '" alt=""> ' + b.cost : p ? p.price : '$4.99';
   $('dlgYes').setAttribute('aria-label', 'Buy for ' + (b ? b.cost + ' coins' : p ? p.price : '$4.99'));
-  pending = id; $('modal').classList.add('on'); roughen($('dlgYes')); roughen($('dlgNo'), { fill: 'none', stroke: '#2E4744' }); $('dlgYes').focus();
+  pending = id; $('modal').classList.add('on'); $('dlgYes').focus();
 }
 function closeDlg() { $('modal').classList.remove('on'); pending = null; }
 function bumpBadge(id, add) {
@@ -311,7 +314,6 @@ addEventListener('resize', fit); fit();
   const back=Number(new URLSearchParams(location.search).get('back'));
   const x=document.getElementById('backToLevel'); if(!back||!x) return;
   x.style.display='flex'; document.getElementById('scroll').style.top='132px';   // room for the X above the Starter Pack
-  roughen(x,{r:11,sw:2.6,amp:1.2});
   x.onclick=()=>{ location.href='index.html?popup='+back; };
 })();
 </script>
