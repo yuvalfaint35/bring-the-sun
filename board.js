@@ -399,10 +399,31 @@ async function finishBurst(round){
     const j=Math.floor(Math.random()*(i+1));
     [stones[i],stones[j]]=[stones[j],stones[i]];
   }
-  async function burstStone(a,index){
-    await new Promise(resolve=>setTimeout(resolve,index*28));
+  const palette=['#43ff69','#bd58ff','#ff9800','#ff3046','#ffdf65','#ffc75b'];
+  // Keep stones of the same colour together, with a small stagger inside each wave.
+  const groups=palette.map((color,type)=>({color,stones:stones.filter(a=>a.type===type)}))
+    .filter(group=>group.stones.length);
+  let shake;
+  async function shakeWave(delay){
+    await new Promise(resolve=>setTimeout(resolve,delay));
     if(grid!==round || !ended) return;
-    const color=glyphs[a.type]?.[0] ?? '#ff4850';
+    shake?.cancel();
+    shake=playfield.animate([
+      {transform:'scale(1.10) translate(0,0)',offset:0},
+      {transform:'scale(1.10) translate(-15px,8px) rotate(-.8deg)',offset:.12},
+      {transform:'scale(1.10) translate(17px,-8px) rotate(.9deg)',offset:.26},
+      {transform:'scale(1.10) translate(-12px,6px) rotate(-.6deg)',offset:.42},
+      {transform:'scale(1.10) translate(8px,-4px) rotate(.4deg)',offset:.59},
+      {transform:'scale(1.10) translate(-4px,2px)',offset:.76},
+      {transform:'scale(1.04) translate(0,0)',offset:.92},
+      {transform:'none',offset:1}
+    ],{duration:440,easing:'linear'});
+    await shake.finished.catch(()=>{});
+  }
+  async function burstStone(a,delay){
+    await new Promise(resolve=>setTimeout(resolve,delay));
+    if(grid!==round || !ended) return;
+    const color=palette[a.type] ?? '#ffc75b';
     const {cx,cy,rays}=cracks();
     const crack=document.createElement('div');
     crack.style.cssText='position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:9px;box-shadow:inset 0 0 9px 2px '+color+',0 0 8px '+color;
@@ -423,7 +444,18 @@ async function finishBurst(round){
       flash.style.cssText='position:absolute;inset:0;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,white 0%,'+color+' 22%,transparent 68%);';
       a.slot.append(flash);
       debris.push(flash);
-      const effects=[animate(flash,[
+      const ring=document.createElement('div');
+      ring.style.cssText='position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;'
+        +'border:2.5px solid '+color+';box-shadow:0 0 9px 2px '+color+',inset 0 0 7px '+color+';'
+        +'pointer-events:none;z-index:9;box-sizing:border-box;';
+      a.slot.append(ring);
+      debris.push(ring);
+      const ringEffect=animate(ring,[
+        {transform:'translate(-50%,-50%) scale(.45)',opacity:1},
+        {transform:'translate(-50%,-50%) scale(1.2)',opacity:.9,offset:.22},
+        {transform:'translate(-50%,-50%) scale(3.4)',opacity:0}
+      ],390);
+      const effects=[ringEffect,animate(flash,[
         {transform:'scale(.5)',opacity:1},
         {transform:'scale(1.5)',opacity:.9,offset:.22},
         {transform:'scale(3.5)',opacity:0}
@@ -440,8 +472,8 @@ async function finishBurst(round){
         a.slot.append(shard);
         debris.push(shard);
         const angle=Math.atan2(r.y+next.y-2*cy,r.x+next.x-2*cx);
-        const dx=Math.cos(angle)*randomBetween(85,185);
-        const dy=Math.sin(angle)*randomBetween(85,150)-randomBetween(35,105);
+        const dx=Math.cos(angle)*randomBetween(55,105);
+        const dy=Math.sin(angle)*randomBetween(55,95)-randomBetween(25,60);
         const spin=randomBetween(-420,420);
         effects.push(animate(shard,[
           {transform:'none',filter:'brightness(2) drop-shadow(0 0 6px '+color+')',opacity:1},
@@ -457,7 +489,11 @@ async function finishBurst(round){
       a.stone.style.visibility='';
     }
   }
-  await Promise.all(stones.map(burstStone));
+  const waveTime=410;
+  await Promise.all(groups.flatMap((group,index)=>[
+    shakeWave(index*waveTime+145),
+    ...group.stones.map((a,i)=>burstStone(a,index*waveTime+i*14))
+  ]));
 }
 function breakRow(hits){return Promise.all(hits.map(shatter))}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
