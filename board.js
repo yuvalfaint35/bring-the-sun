@@ -320,10 +320,21 @@ async function shatter(a){
   const [color,path]=glyphs[a.type];
   const {cx,cy,rays}=cracks();
   a.slot.style.setProperty('--neon',color);
+  // Build up a visible, increasingly violent shake before the stone fractures.
+  await animate(a.stone,[
+    {transform:'translate(0,0) rotate(0deg)',offset:0},
+    {transform:'translate(-1px,0) rotate(-1deg)',offset:.15},
+    {transform:'translate(2px,-1px) rotate(2deg)',offset:.3},
+    {transform:'translate(-3px,1px) rotate(-3deg)',offset:.45},
+    {transform:'translate(4px,-2px) rotate(4deg)',offset:.6},
+    {transform:'translate(-5px,2px) rotate(-5deg)',offset:.75},
+    {transform:'translate(4px,-1px) rotate(4deg)',offset:.87},
+    {transform:'translate(0,0) rotate(0deg)',offset:1}
+  ],350);
   a.slot.classList.add('match');
   const lines=rays.map(r=>'M'+cx+' '+cy+'L'+r.mx+' '+r.my+' '+r.x+' '+r.y).join('');
   a.stone.innerHTML='<svg viewBox="0 0 49 49" aria-hidden="true"><path class="glyph" d="'+path+'"/><path class="fracture" d="'+lines+'"/></svg>';
-  await animate(a.stone,[{scale:1},{scale:1.08,offset:.6},{scale:.97},{scale:1.05}],randomBetween(415,560));
+  await animate(a.stone,[{scale:1},{scale:1.08,offset:.6},{scale:.97},{scale:1.05}],250);
   a.slot.classList.remove('match');
   a.stone.replaceChildren();
   const pieces=rays.map((r,i)=>{
