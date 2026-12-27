@@ -144,6 +144,8 @@ extra.onclick=()=>{
   lives++;
   notifyMap('state');
   moves=1;
+  cells.classList.remove('cleared');
+  for(const a of grid) if(a) a.stone.style.visibility='';
   ended=false;
   displayResult(false);
   updatePanel();
@@ -393,7 +395,11 @@ async function shatter(a){
 // Visual-only finale. Restore the stones afterwards so an extra move can
 // continue the same board following a failed round.
 async function finishBurst(round){
-  if(reduced) return;
+  if(reduced){
+    for(const a of round) if(a) a.stone.style.visibility='hidden';
+    cells.classList.add('cleared');
+    return;
+  }
   const stones=round.filter(a=>a && a.type!==null && !a.stone.hidden);
   for(let i=stones.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -486,7 +492,7 @@ async function finishBurst(round){
     }finally{
       crack.remove();
       debris.forEach(el=>el.remove());
-      a.stone.style.visibility='';
+      a.stone.style.visibility=grid===round && ended?'hidden':'';
     }
   }
   const waveTime=410;
@@ -494,6 +500,10 @@ async function finishBurst(round){
     shakeWave(index*waveTime+145),
     ...group.stones.map((a,i)=>burstStone(a,index*waveTime+i*14))
   ]));
+  if(grid===round && ended){
+    for(const a of round) if(a) a.stone.style.visibility='hidden';
+    cells.classList.add('cleared');
+  }
 }
 function breakRow(hits){return Promise.all(hits.map(shatter))}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
@@ -1018,7 +1028,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape') pauseBoard(menu.hidden)});
 function startRound(preview=false){
   for(const animation of roundAnimations()) animation.cancel();
   hud.classList.add("dealing");
-  cells.classList.remove("landed");
+  cells.classList.remove("landed","cleared");
   moveDisplay.value="0";
   if(!lives){lives=4;notifyMap('state')}
   moves=0;
