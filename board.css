@@ -223,3 +223,14 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
   background:radial-gradient(ellipse at 48% 48%,#102326 0%,#0a1719 65%,#081214 100%);
   backdrop-filter:none;opacity:1;mask-position:center,center bottom;animation:none;
 }
+
+/* Larger, grouped objective counters */
+header {grid-template-columns:125px 64px 64px 131px}
+header .goal {transform:none}
+.goal {display:flex;flex-direction:column;align-items:center}
+.goal-icon {width:45px;height:45px}
+.goal output {order:3;font:21px/25px NorseText;color:#fff5df;-webkit-text-stroke:2px #182120;paint-order:stroke fill}
+.goal .track {order:2;width:53px;height:5px;margin:3px auto 0}
+.picked-booster {border:0;border-radius:50%;padding:0;background-color:transparent;cursor:pointer;pointer-events:auto}
+.picked-booster[aria-pressed=true] {box-shadow:0 0 8px 3px #ffcf59;filter:brightness(1.3)}
+.picked-booster:disabled {filter:grayscale(1);opacity:.65;cursor:default}

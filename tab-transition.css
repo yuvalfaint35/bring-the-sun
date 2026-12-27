@@ -29,3 +29,8 @@ html[data-slide="right"]::view-transition-new(screen){animation-name:screen-in-r
  @view-transition{navigation:none}
  .tabbar .tab.tab-pulse::after{animation:none}
 }
+
+@keyframes fallback-from-left{from{transform:translateX(-16%);opacity:.65}to{transform:none;opacity:1}}
+@keyframes fallback-from-right{from{transform:translateX(16%);opacity:.65}to{transform:none;opacity:1}}
+.fallback-left #phone{animation:fallback-from-left .32s ease-out}
+.fallback-right #phone{animation:fallback-from-right .32s ease-out}

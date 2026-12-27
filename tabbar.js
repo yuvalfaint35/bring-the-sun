@@ -2,6 +2,13 @@
 // the active tab gets a lighter color, a tilted icon and its name; the other tabs show no name.
 // Use: <nav class="tabbar" data-active="journey"></nav> anywhere inside #phone, then load this file.
 (function () {
+  try {
+    const t=JSON.parse(sessionStorage.getItem('tabSlide')||'null');
+    if(t && t.path===location.pathname && Date.now()-t.at<3000 && !CSS.supports('view-transition-name: screen') && !window.gameReduced?.()){
+      document.documentElement.classList.add('fallback-'+t.dir);
+    }
+    sessionStorage.removeItem('tabSlide');
+  }catch{}
   const TABS = [
     { id: 'shop', label: 'SHOP', img: 'assets/tab_shop.png?v=8', href: 'shop.html?tab=slide3' },
     { id: 'ranks', label: 'RANKS', img: 'assets/tab_ranks.png?v=7' },
@@ -52,7 +59,7 @@
     const from=nav.dataset.active;
     const slide=from==='journey' && t.id==='shop' ? 'left' :
       from==='shop' && t.id==='journey' ? 'right' : '';
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced=(window.gameReduced?.() ?? matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(slide && !reduced){
       document.documentElement.dataset.slide=slide;
       try{

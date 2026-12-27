@@ -36,7 +36,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
 [data-level]:enabled:active{scale:.94}
 [data-play]:hover{filter:brightness(1.15)}
 [data-play]:active{transform:scale(.95)}
-</style><link rel="stylesheet" href="tab-transition.css?v=3">
+</style><link rel="stylesheet" href="tab-transition.css?v=4">
 </head><body>
 <div id="stage"><div id="phone"></div></div>
 <template id="tpl"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070A0A; font-family: Norse, serif; font-weight: 700; color: #304442">
@@ -55,7 +55,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
     </defs>
   </svg>
   <div class="map-scroll" ref="{{scrollRef}}" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden">
-    <div style="position: relative; width: 390px; height: 2100px; background: #070A0A">
+    <div style="position:relative;width:390px;height:2268px;overflow:hidden"><div style="position:absolute;top:0;left:0;width:390px;height:2100px;transform:scale(1.08);transform-origin:top center;background:#070A0A">
       <img src="assets/river_bg2.jpg" alt="" style="position: absolute; left: 0; top: -1394px; width: 390px; height: 3494px; filter: brightness(0.72) saturate(0.8)">
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 1840px; height: 162px; background: linear-gradient(180deg, rgba(7,10,10,0) 0%, #070A0A 100%)"></div>
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 213px; height: 160px; background: linear-gradient(180deg, rgba(8,12,12,0) 0%, rgba(8,12,12,0.55) 50%, rgba(8,12,12,0) 100%)"></div>
@@ -96,13 +96,14 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
           </button>
         </div>
       </sc-for>
-    </div>
+    </div></div>
   </div>
 
   <!-- Edge darkness: soft black gradients top and bottom (eased, no hard edge) -->
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0.9) 0%, rgba(5,7,7,0.7) 35%, rgba(5,7,7,0.3) 70%, rgba(5,7,7,0) 100%)"></div>
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0) 0%, rgba(5,7,7,0.2) 12%, rgba(5,7,7,0.6) 28%, rgba(5,7,7,0.9) 42%, rgba(5,7,7,1) 55%, rgba(5,7,7,1) 100%)"></div>
 
+  <div aria-label="World 1" style="position:absolute;top:145px;left:0;right:0;text-align:center;pointer-events:none;color:#eee1c3;font:700 19px Norse,serif;text-shadow:0 2px 5px #000;letter-spacing:1px">WORLD 1</div>
   <!-- HUD (Yuval's design): heart + lives left, sun stone in the middle with the count, coin + coins right -->
   <div class="hud" style="position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events:none">
     <style>
@@ -114,11 +115,12 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
       <div class="pill" style="left:42px"><span>{{lives}}</span></div>
       <img class="ico" src="assets/hud_heart.png?v=3" alt="" style="left:15px;top:29px;width:48px;height:44px">
     </div>
-    <div role="img" aria-label="Coins: 1,250">
-      <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">1250</span></div>
+    <div role="img" aria-label="Coins">
+      <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">{{coins}}</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:267px;top:29px;width:55px;height:44px">
     </div>
-    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))">
+    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:grayscale(.7) brightness(.48) drop-shadow(0 4px 6px rgba(0,0,0,.5))">
+    <img aria-hidden="true" src="assets/hud_stone.png?v=6" alt="" style="position:absolute;left:146px;top:10px;width:98px;height:104px;clip-path:inset(0 0 calc(100% - {{sunPct}}%) 0);filter:brightness(1.18) saturate(1.2) drop-shadow(0 0 7px #ffac36)">
     <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">{{sunCount}}</span>
   </div>
 
@@ -153,7 +155,7 @@ class Component extends DCLogic {
         left: pt[0] - size / 2, top: pt[1] - size / 2,
         delay: ((i * 0.53) % 3.2).toFixed(2),
         img: SHIELDS[i % 7],
-        fs: picked ? 28 : 21,
+        fs: picked ? 31 : 25,
         arrowC: score === 1 || score === 3,
         arrowL: score >= 2,
         arrowR: score >= 2,
@@ -162,9 +164,9 @@ class Component extends DCLogic {
         aria: 'Level ' + n + (locked ? ' (locked)' : cur ? ' (current)' : ' (completed, ' + score + ' of 3 arrows)') + (picked ? ', selected' : '')
       };
     });
-    const scrollTarget = Math.max(0, Math.min(2100 - 844, curY - 844 * 0.49));
+    const scrollTarget = Math.max(0, Math.min(2268 - 844, curY * 1.08 - 844 * 0.49));
     return {
-      nodes, lives:progress.lives,
+      nodes, lives:progress.lives, coins:(()=>{try{return Number(localStorage.getItem("sun-coins")??1250).toLocaleString("en-US")}catch{return "1250"}})(),
       scrollRef: (el) => {
         if (!el) return;
         if (this._scrolledFor !== level) { el.scrollTop = scrollTarget; this._scrolledFor = level; }
@@ -211,13 +213,8 @@ function fit() { const s = Math.min(innerHeight / 880, innerWidth / 430); docume
 <script src="button-outline.js"></script>
 <script src="boosters-store.js"></script>
 <script src="level-popup.js?v=4"></script>
-<script src="campaign.js?v=2"></script>
-<script>
-// SHOP stone opens the shop
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('#phone nav button'); if (!b) return;
-  if (/SHOP/.test(b.textContent)) location.href = 'shop.html';
-});
-</script>
-<script src="tabbar.js?v=18"></script>
+<script src="campaign.js?v=3"></script>
+
+<script src="game-ui.js?v=review1"></script>
+<script src="tabbar.js?v=20"></script>
 </body></html>

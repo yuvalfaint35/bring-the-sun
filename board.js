@@ -61,7 +61,7 @@ function dropStones(previewShuffle=false){
 }
 
 let grid=[],busy=true,selected,drag,collected=0;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=window.gameReduced?.() ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
 const moveLimit=config.moves;
 let moves=0, runes=0, lives=[1,2,3,4].includes(+params.get('lives'))?+params.get('lives'):4, ended=false;
 const outcome=document.getElementById('outcome');
@@ -181,7 +181,7 @@ function enableAudio(){
 }
 addEventListener('pointerdown',enableAudio,{once:true});
 function resultSound(won){
-  if(!audioContext || audioContext.state!=='running') return;
+  if(!window.gameSound?.() || !audioContext || audioContext.state!=='running') return;
   const ctx=audioContext;
   const notes=won?[523,659,784,1047,1319]:[294,220,147];
   notes.forEach((pitch,index)=>{
@@ -202,6 +202,8 @@ function finishRound(){
   if(!won && moves>0) return false;
   if(ended) return true;
   if(armed) setHammer(false);
+  otherArmed=null;
+  Object.values(otherButtons).forEach(b=>b.setAttribute('aria-pressed','false'));
   ended=true;
   if(!won) lives--;
   updatePanel();
@@ -804,15 +806,23 @@ const hammer=document.getElementById('hammer');
 // Opened without the popup, the board keeps its 3 hammers.
 const chosen=params.has('boosters')?params.get('boosters').split(',').filter(Boolean):null;
 const startCharges=chosen?(chosen.includes('hammer')?1:0):3;
+let otherArmed=null;
+const otherButtons={};
 for(const [id,left] of [['spear',190],['chain',261]]){
   if(!chosen?.includes(id)) continue;
-  const slot=document.createElement('div');
-  slot.className='picked-booster';
-  slot.style.left=left+'px';
-  slot.style.backgroundImage='url(assets/booster_'+id+'.png)';
-  slot.setAttribute('aria-label',id+', 1');
-  slot.innerHTML='<span>1</span>';
-  document.getElementById('playfield').append(slot);
+  const slot=document.createElement('button');
+  slot.className='picked-booster'; slot.type='button';
+  slot.style.left=left+'px'; slot.style.backgroundImage='url(assets/booster_'+id+'.png)';
+  slot.setAttribute('aria-label',id);slot.setAttribute('aria-pressed','false');
+  slot.innerHTML='<span>1</span>';document.getElementById('playfield').append(slot);
+  otherButtons[id]=slot;
+  slot.onclick=()=>{
+    if(!canPlay() || slot.disabled) return;
+    const next=otherArmed===id?null:id;
+    setHammer(false);otherArmed=next;
+    Object.entries(otherButtons).forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===next)));
+    cells.classList.toggle('aiming',!!next);resetHint();
+  };
 }
 let charges=startCharges, armed=false;
 const mallet=document.createElement('div');
@@ -897,6 +907,10 @@ async function strike(a){
     .then(hideMallet).catch(handleCancel);
 }
 function setHammer(active){
+  if(active && otherArmed){
+    otherArmed=null;
+    Object.values(otherButtons).forEach(b=>b.setAttribute('aria-pressed','false'));
+  }
   armed=active;
   mallet.style.transform='';
   if(active) showMallet();
@@ -929,6 +943,26 @@ async function smash(a){
     await clearHits([a],false);
   });
 }
+async function useOther(a){
+  if(!otherArmed || !canPlay() || !available(a) || a.type===5) return;
+  const id=otherArmed;
+  const hits=grid.filter(p=>available(p) && p.type!==5 &&
+    (id==='spear'?p.x===a.x:(Math.abs(p.x-a.x)+Math.abs(p.y-a.y)<=2)));
+  if(!hits.length) return;
+  otherArmed=null;
+  const button=otherButtons[id];button.disabled=true;button.querySelector('span').textContent='0';
+  button.setAttribute('aria-pressed','false');cells.classList.remove('aiming');
+  return schedule(hits,async()=>{
+    if(!reduced){
+      const beam=document.createElement('div');
+      beam.style.cssText='position:absolute;pointer-events:none;z-index:14;left:'+(id==='spear'?a.slot.offsetLeft+15:a.slot.offsetLeft-65)+'px;top:'+(id==='spear'?268:a.slot.offsetTop-65)+'px;width:'+(id==='spear'?18:180)+'px;height:'+(id==='spear'?344:180)+'px;background:'+(id==='spear'?'linear-gradient(90deg,transparent,#ffdf85,white,#ffdf85,transparent)':'radial-gradient(circle,transparent 30%,#fbe5a9 34%,transparent 39%,#e8a955 53%,transparent 60%)')+';';
+      cells.append(beam);
+      await beam.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,offset:.3},{opacity:0,transform:'scale(1.15)'}],420).finished.catch(()=>{});
+      beam.remove();
+    }
+    await clearHits(hits,false);
+  });
+}
 function handleCancel(err){if(err!==cancelled) throw err}
 cells.onpointerdown=e=>{
   const a=grid[e.target.closest('.slot')?.dataset.pos];
@@ -943,6 +977,7 @@ cells.onpointerup=e=>{
   if(!canPlay() || !available(drag.a)){drag=null;return;}
   let {a,x,y}=drag;drag=null;
   x=e.clientX-x;y=e.clientY-y;
+  if(otherArmed) return useOther(a).catch(handleCancel);
   if(armed) return smash(a).catch(handleCancel);
   let b;
   if(Math.hypot(x,y)>scene.getBoundingClientRect().width*.04){
@@ -1035,6 +1070,8 @@ function startRound(preview=false){
   jobs=0;
   runes=collected=0;
   charges=startCharges;
+  otherArmed=null;
+  Object.values(otherButtons).forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.querySelector('span').textContent='1'});
   setHammer(false);
   busy=true;
   ended=false;
