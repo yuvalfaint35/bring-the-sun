@@ -78,9 +78,9 @@
   #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
-/* Dim the full scene on pause. Padding keeps the controls in their original positions. */
+/* Center the pause controls over the full scene. */
 #menu:not([hidden]) {
-  position:absolute;inset:0;padding-top:150px;display:grid;align-content:center;justify-content:center;gap:14px;
+  position:absolute;inset:0;display:grid;place-content:center;gap:14px;
   background:linear-gradient(to bottom,rgba(0,0,0,.56),rgba(0,0,0,.84) 270px);
 }
 #playfield:has(#menu:not([hidden])) header>div {z-index:21}
