@@ -21,8 +21,7 @@
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
-#lvPop .x .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:url(assets/buttons/close.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
@@ -47,20 +46,16 @@
 #lvPop .bst:not(.on):not(.zero) .ring img{filter:brightness(.88) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 #lvPop .badge{position:relative;min-width:34px;height:24px;padding:4px 6px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
 #lvPop .badge.plus{font-size:22px;padding-top:1px}
-#lvPop .play{display:block;flex:none;width:100%;height:62px;color:#fff;font-size:34px;letter-spacing:2px;padding-top:4px;overflow:visible;
+#lvPop .play{display:block;flex:none;width:100%;height:62px;color:#FFF4DA;font-size:34px;letter-spacing:2px;overflow:visible;
+  background:url(assets/buttons/play.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:5px #0e2242;paint-order:stroke fill;
   animation:lvBreath 1.6s ease-in-out .6s infinite;transition:transform .1s}
-#lvPop .play .shine{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none}
-#lvPop .play .shine i{position:absolute;top:-10px;left:0;width:46px;height:90px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));
-  animation:lvShine 2.6s ease-in-out 1s infinite}
 #lvPop .play:active{animation:none;transform:translateY(3px) scale(.95)}
-#lvPop .play .rb{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(250,196,60,.45))}
 #lvPop .spk{position:absolute;width:14px;height:14px;pointer-events:none;background:#FFE9A8;filter:drop-shadow(0 0 4px #FAC43C);
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 @keyframes lvFade{from{opacity:0}to{opacity:1}}
 @keyframes lvIn{0%{transform:translateY(60px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 @keyframes lvBounce{0%{transform:scale(0)}100%{transform:scale(1)}}
 @keyframes lvBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes lvShine{0%{transform:translateX(-60px) skewX(-18deg)}45%,100%{transform:translateX(320px) skewX(-18deg)}}
 @keyframes lvPress{0%{transform:scale(1)}35%{transform:scale(.9,.86)}70%{transform:scale(1.1,1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#lvPop *,#lvPop{animation:none!important}}`;
   document.head.append(css);
@@ -77,7 +72,7 @@
     const pop = el(`
 <div id="lvPop" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="panel">
-    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#FFF4DA" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
     <h2 id="lvTitle">LEVEL ${level}</h2>
     <div class="lbl" style="text-align:center">TARGET</div>
     <div class="target">
@@ -85,7 +80,7 @@
       <div class="goal" aria-label="${cfg.target} ${rune} runes"><img src="assets/board/${rune}.png" alt="" style="animation-delay:.12s">${cfg.target}</div>
     </div>
     <div class="boosts"></div>
-    <button class="play">PLAY<span class="shine"><i></i></span></button>
+    <button class="play">PLAY</button>
   </div>
 </div>`);
     const box = pop.querySelector('.boosts');
@@ -112,8 +107,6 @@
     // Yuval's shaky line on everything that is a frame or a button
     pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 12, amp: 1, sw: 2.2 }));
     roughen(pop.querySelector('.boosts'), { r: 14, amp: 1.2, sw: 2, fill: 'rgba(46,71,68,.12)', stroke: 'rgba(46,71,68,.35)' });
-    roughen(pop.querySelector('.play'), { r: 14, sw: 3, amp: 1.6 });
-    roughen(pop.querySelector('.x'), { r: 11, sw: 2.6, amp: 1.2 });
 
     const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 200); };
     pop.querySelector('.x').onclick = close;

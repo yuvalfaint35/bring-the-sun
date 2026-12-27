@@ -54,19 +54,19 @@
 .rune {background:center/47px 47px no-repeat;filter:brightness(1.05)}
 #pause,#review {position:absolute;left:14px;bottom:22px;width:70px;height:70px;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation}
 #playfield.blurred #pause::after {visibility:hidden}
-#review {z-index:32;background:url(assets/back_2x.png) center 6px / 60px 60px no-repeat;animation:reveal .4s .38s both}
-#review:hover {filter:brightness(1.18)}
+#review {z-index:32;background:url(assets/buttons/icon_back.svg) center/32px no-repeat,url(assets/buttons/round.png) center/60px no-repeat;filter:drop-shadow(0 3px 0 #0006);animation:reveal .4s .38s both}
+#review:hover {filter:brightness(1.18) drop-shadow(0 3px 0 #0006)}
 #review:active {scale:.94}
-/* Cover the printed icon while its movable copy lifts away. */
+/* Cover the button printed in the artwork; the painted one sits on top. */
 #pause::before {content:"";position:absolute;inset:3px;border-radius:50%;background:#070f10;box-shadow:0 0 5px 2px #071012}
 #pause::after {
   content:"";position:absolute;inset:0;
-  background:url(assets/game-board.png) -14px -770px;
-  clip-path:circle(33px at 35px 36px);
+  background:url(assets/buttons/icon_pause.svg) center/32px no-repeat,url(assets/buttons/round.png) center/60px no-repeat;
+  filter:drop-shadow(0 3px 0 #0006);
   transition:transform .18s,filter .18s;
 }
 @media (hover:hover) {
-  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
+  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22) drop-shadow(0 3px 0 #0006)}
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
 #menu:not([hidden]) {position:absolute;inset:0;display:grid;align-content:center;justify-content:center;gap:14px;background:#03100ee0}
@@ -141,14 +141,13 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 }
 #outcome button {position:absolute;cursor:pointer;background:transparent;border:0;border-radius:10px}
 #outcome button {isolation:isolate;transition:transform .12s,filter .12s}
-#outcome button:enabled:hover {filter:brightness(1.12)}
+#outcome button:enabled:hover {filter:brightness(1.12) drop-shadow(0 3px 0 #0005)}
 #outcome button:active {transform:translateY(2px) scale(.97)}
 #outcome #extra {left:70px;top:515px;width:116px;height:88px}
-/* Move the original symbols on Frame 111 without moving either label. */
-#extra span,#retry span {position:absolute;pointer-events:none;background-image:url(assets/failed.png)}
-#extra span {left:31px;top:44px;width:29px;height:29px;background-position:-101px -559px}
+#extra span,#retry span {position:absolute;pointer-events:none;background:url(assets/buttons/icon_extra.svg) center/contain no-repeat}
+#extra span {left:28px;top:40px;width:31px;height:31px}
 #extra:disabled span {display:none}
-#retry span {left:45px;top:46px;width:27px;height:27px;background-position:-250px -561px}
+#retry span {left:42px;top:40px;width:31px;height:31px;background-image:url(assets/buttons/icon_retry.svg)}
 @media (prefers-reduced-motion:no-preference) {
   #extra:enabled span {animation:invite 3.2s 1s ease-in-out infinite}
 }
@@ -202,8 +201,10 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 .fail-wolf {position:absolute;left:92px;top:70px;width:192px;height:227px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
 .fail-title {position:absolute;left:33px;width:316px;top:296px;margin:0;text-align:center;font:31px/1 Norse;color:#2E4744}
 .fail-sub {position:absolute;left:33px;width:316px;top:333px;margin:0;text-align:center;font:500 11px/1.3 Mukta,sans-serif;color:#3b4f4c}
-#outcome #extra,#outcome #retry {color:white}
-#outcome #retry {color:#2E3A33}
-#outcome button b {position:absolute;left:0;right:0;top:17px;text-align:center;font:17px/1 Norse;font-weight:400}
-#extra em {position:absolute;left:66px;top:49px;font:20px/1 Norse;font-style:normal}
-#outcome .rb {position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+#outcome #extra,#outcome #retry {
+  color:#FFF4DA;background:url(assets/buttons/extra.png) center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 0 #0005);-webkit-text-stroke:3px #10281e;paint-order:stroke fill;
+}
+#outcome #retry {background-image:url(assets/buttons/retry.png);-webkit-text-stroke-color:#1b242e}
+#outcome button b {position:absolute;left:0;right:0;top:21px;text-align:center;font:16px/1 Norse;font-weight:400}
+#extra em {position:absolute;left:66px;top:46px;font:20px/1 Norse;font-style:normal}
