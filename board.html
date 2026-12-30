@@ -2,15 +2,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bring the Sun · Rune board</title>
-<link rel="stylesheet" href="board.css?v=3">
+<link rel="stylesheet" href="board.css?v=release-1230">
 <section id="game"><div id="scene">
 <div id="playfield">
 <div class="mist" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="cells"></div>
 <header id="hud" class="dealing" aria-live="polite">
 <div>Moves<output id="moves"></output></div>
-<div class="goal" id="bearGoal"><output id="bears"></output><div class="track"><i></i></div><span class="goal-icon" aria-hidden="true"></span></div>
-<div class="goal" id="runeGoal"><output id="runes"></output><div class="track"><i></i></div><span class="goal-icon" aria-hidden="true"></span></div>
+<div class="goal" id="bearGoal"><span class="goal-icon" aria-hidden="true"></span><output id="bears"></output><div class="track"><i></i></div></div>
+<div class="goal" id="runeGoal"><span class="goal-icon" aria-hidden="true"></span><output id="runes"></output><div class="track"><i></i></div></div>
 <div>Lives<output id="lives"></output></div>
 </header>
 <button id="hammer" aria-label="Hammer" aria-pressed="false"><span>3</span></button>
@@ -36,4 +36,5 @@
 <script src="button-outline.js"></script>
 <script src="shards.js"></script>
 <script src="shatter.js"></script>
-<script src="board.js?v=3"></script>
+<script src="game-ui.js?v=review1"></script>
+<script src="board.js?v=release-1230"></script>

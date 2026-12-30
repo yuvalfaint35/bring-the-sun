@@ -1,5 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<script>
+try {
+  const raw=sessionStorage.getItem('tabSlide');
+  if(raw){
+    const v=JSON.parse(raw);
+    if(v.path===location.pathname && Date.now()-v.at<15000 && ['left','right'].includes(v.dir))
+      document.documentElement.dataset.slide=v.dir;
+    sessionStorage.removeItem('tabSlide');
+  }
+} catch {}
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bringing the Sun Back — Level Map</title>
 <style>
 
@@ -10,11 +22,15 @@ body{margin:0}
 .btn-reset:disabled{cursor:default}
 .map-scroll{scrollbar-width:none}
 .map-scroll::-webkit-scrollbar{display:none}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes ripple{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.12);opacity:.3}}
-/* shields sit still on the water (Yuval) */
-.float,.ripple{animation:none}
-@media (prefers-reduced-motion: reduce){.float,.ripple{animation:none}}
+@keyframes next-level-pulse {
+  0%, 85%, 100% { transform: scale(1) }
+  40% { transform: scale(1.14) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-game) #stage:not([inert]) [data-level][aria-current="step"]:not(:active) {
+    animation: next-level-pulse 1.65s ease-in-out infinite;
+  }
+}
 
 html,body{height:100%;background:#0b0d0d;overflow:hidden}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -24,7 +40,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
 [data-level]:enabled:active{scale:.94}
 [data-play]:hover{filter:brightness(1.15)}
 [data-play]:active{transform:scale(.95)}
-</style><link rel="stylesheet" href="tab-transition.css?v=2">
+</style><link rel="stylesheet" href="tab-transition.css?v=4">
 </head><body>
 <div id="stage"><div id="phone"></div></div>
 <template id="tpl"><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #070A0A; font-family: Norse, serif; font-weight: 700; color: #304442">
@@ -43,7 +59,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
     </defs>
   </svg>
   <div class="map-scroll" ref="{{scrollRef}}" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden">
-    <div style="position: relative; width: 390px; height: 2100px; background: #070A0A">
+    <div style="position:relative;width:390px;height:2268px;overflow:hidden"><div style="position:absolute;top:0;left:0;width:390px;height:2100px;transform:scale(1.08);transform-origin:top center;background:#070A0A">
       <img src="assets/river_bg2.jpg" alt="" style="position: absolute; left: 0; top: -1394px; width: 390px; height: 3494px; filter: brightness(0.72) saturate(0.8)">
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 1840px; height: 162px; background: linear-gradient(180deg, rgba(7,10,10,0) 0%, #070A0A 100%)"></div>
       <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 213px; height: 160px; background: linear-gradient(180deg, rgba(8,12,12,0) 0%, rgba(8,12,12,0.55) 50%, rgba(8,12,12,0) 100%)"></div>
@@ -56,9 +72,9 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
 
       <!-- Level stones floating on the water -->
       <sc-for list="{{nodes}}" as="n" hint-placeholder-count="16">
-        <div class="float" style="position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: {{n.size}}px; height: {{n.size}}px; animation-delay: {{n.delay}}s; transition: left 0.25s ease-out, top 0.25s ease-out, width 0.25s ease-out, height 0.25s ease-out">
-          <div aria-hidden="true" class="ripple" style="position: absolute; left: -8%; right: -8%; bottom: -12%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0)); animation-delay: {{n.delay}}s"></div>
-          <button class="btn-reset" data-level="{{n.n}}" disabled="{{n.disabled}}" aria-label="{{n.aria}}" style="position: absolute; inset: 0">
+        <div class="float" style="position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: {{n.size}}px; height: {{n.size}}px; transition: left 0.25s ease-out, top 0.25s ease-out, width 0.25s ease-out, height 0.25s ease-out">
+          <div aria-hidden="true" class="ripple" style="position: absolute; left: -8%; right: -8%; bottom: -12%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0))"></div>
+          <button class="btn-reset" data-level="{{n.n}}" disabled="{{n.disabled}}" aria-current="{{n.current}}" aria-label="{{n.aria}}" style="position: absolute; inset: 0">
             <!-- Shield: Yuval's illustrated shields, used as-is -->
             <img src="{{n.img}}" alt="" style="position: absolute; left: {{n.inset}}%; top: {{n.inset}}%; width: calc(100% - 2 * {{n.inset}}%); height: calc(100% - 2 * {{n.inset}}%); filter: {{n.filter}}; opacity: {{n.opacity}}">
             <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: {{n.fs}}px; color: #FFF6E0; -webkit-text-stroke: 6px #1B1410; paint-order: stroke fill; opacity: {{n.numOpacity}}">{{n.n}}</span>
@@ -84,7 +100,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
           </button>
         </div>
       </sc-for>
-    </div>
+    </div></div>
   </div>
 
   <!-- Edge darkness: soft black gradient at the bottom only (eased, no hard edge) -->
@@ -101,8 +117,8 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
       <div class="pill" style="left:42px"><span>{{lives}}</span></div>
       <img class="ico" src="assets/hud_heart.png?v=3" alt="" style="left:15px;top:29px;width:48px;height:44px">
     </div>
-    <div role="img" aria-label="Coins: 1,250">
-      <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">1250</span></div>
+    <div role="img" aria-label="Coins">
+      <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">{{coins}}</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:267px;top:29px;width:55px;height:44px">
     </div>
     <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px">
@@ -120,7 +136,7 @@ class Component extends DCLogic {
     const YELLOW = 'assets/stone_yellow.png';
     const GREY = 'assets/stone-grey.png';
     const SHIELDS = ['assets/shield_1.png','assets/shield_2.png','assets/shield_3.png','assets/shield_4.png','assets/shield_5.png','assets/shield_6.png','assets/shield_7.png'];
-    const pts = [[160,1901],[224,1795],[208,1674],[178,1553],[155,1432],[105,1318],[90,1202],[164,1103],[161,982],[132,862],[142,738],[167,617],[180,494],[157,373],[105,260],[134,152]];
+    const pts = [[160,1901],[230,1795],[140,1674],[165,1553],[215,1432],[130,1318],[125,1202],[195,1103],[178,982],[205,862],[190,738],[210,617],[160,494],[212,373],[160,260],[134,152]];
     const level = Math.max(1, Math.min(16, Math.round(Number(this.props.level ?? 8))));
     const sel = level;
     const curY = pts[sel - 1][1];
@@ -135,9 +151,8 @@ class Component extends DCLogic {
       let filter = locked ? 'grayscale(1) brightness(0.72) drop-shadow(0 4px 0 rgba(0,0,0,0.5))' : 'drop-shadow(0 4px 0 rgba(0,0,0,0.5))';
       if (picked) filter = 'drop-shadow(0 4px 0 rgba(0,0,0,0.5)) drop-shadow(0 0 3px #2EE6E8) drop-shadow(0 0 10px #2EE6E8)';
       return {
-        n, size, disabled:!picked, filter,
+        n, size, disabled:!picked, current:cur ? 'step' : 'false', filter,
         left: pt[0] - size / 2, top: pt[1] - size / 2,
-        delay: ((i * 0.53) % 3.2).toFixed(2),
         img: SHIELDS[i % 7],
         fs: 38,
         inset: i % 7 === 1 ? -6.5 : 0,  // shield_2.png has an empty margin around it; this brings it to the size of the others
@@ -149,9 +164,9 @@ class Component extends DCLogic {
         aria: 'Level ' + n + (locked ? ' (locked)' : cur ? ' (current)' : ' (completed, ' + score + ' of 3 arrows)') + (picked ? ', selected' : '')
       };
     });
-    const scrollTarget = Math.max(0, Math.min(2100 - 844, curY - 844 * 0.49));
+    const scrollTarget = Math.max(0, Math.min(2268 - 844, curY * 1.08 - 844 * 0.49));
     return {
-      nodes, lives:progress.lives,
+      nodes, lives:progress.lives, coins:(()=>{try{return Number(localStorage.getItem("sun-coins")??1250).toLocaleString("en-US")}catch{return "1250"}})(),
       scrollRef: (el) => {
         if (!el) return;
         if (this._scrolledFor !== level) { el.scrollTop = scrollTarget; this._scrolledFor = level; }
@@ -198,13 +213,8 @@ function fit() { const s = Math.min(innerHeight / 880, innerWidth / 430); docume
 <script src="button-outline.js"></script>
 <script src="boosters-store.js"></script>
 <script src="level-popup.js?v=5"></script>
-<script src="campaign.js?v=2"></script>
-<script>
-// SHOP stone opens the shop
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('#phone nav button'); if (!b) return;
-  if (/SHOP/.test(b.textContent)) location.href = 'shop.html';
-});
-</script>
-<script src="tabbar.js?v=16"></script>
+<script src="campaign.js?v=7"></script>
+
+<script src="game-ui.js?v=review2"></script>
+<script src="tabbar.js?v=22"></script>
 </body></html>

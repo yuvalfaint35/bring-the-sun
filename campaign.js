@@ -27,7 +27,7 @@ async function showMap(achievement){
   fit();
   render();
   // The map opens straight on the current level; no intro sweep.
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if((window.gameReduced?.() ?? matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   if(!achievement?.fresh) return;
   const shield=phone.querySelector('[data-level="'+achievement.level+'"]');
   // A sun shard flies from the shield into the stone in the HUD
@@ -56,7 +56,7 @@ function playLevel(level,boosters=[]){
   const frame=document.createElement('iframe');
   frame.title='Level '+level;
   frame.id='round';
-  frame.src='board.html?level='+level+'&lives='+progress.lives+'&boosters='+boosters.join(',');
+  frame.src='board.html?v=release-1230&level='+level+'&lives='+progress.lives+'&boosters='+boosters.join(',');
   active={frame,level};
   stage.inert=true;
   document.body.append(frame);
