@@ -5,6 +5,10 @@ const config=levels[level-1];
 const rows=['..xxx..','.xxxxxx','xxxxxxx','xxxxxxx','xxxxxxx','xxxxxxx','..xxxx.'].map(row=>Array.from(row));
 for(const [x,y] of config.bears) rows[y][x]='b';
 const sprites = ['green','rose','orange','red','sand','bear'].map(name=>'url(assets/board/'+name+'.png)');
+// Special animals also match the stones of their own colour: tile type -> stone type.
+const animals = {5:3}; // bear -> red
+const isAnimal = type => type in animals;
+const colorOf = type => animals[type] ?? type;
 const game = document.getElementById('game');
 const scene = document.getElementById('scene');
 const cells = document.getElementById('cells');
@@ -15,7 +19,7 @@ function fitBoard(){
 }
 addEventListener('resize',fitBoard);
 
-function dropStones(previewShuffle=false){
+function dropStones(){
   cells.replaceChildren();
   const columns = Array.from({length:7},()=>[]);
   const types = rows.map(()=>[]);
@@ -32,9 +36,9 @@ function dropStones(previewShuffle=false){
       !(types[y][x-1]===t && types[y][x-2]===t) &&
       !(types[y-1]?.[x]===t && types[y-2]?.[x]===t) &&
       !(types[y][x-1]===t && types[y-1]?.[x]===t && types[y-1]?.[x-1]===t));
-    const rune=previewShuffle?(x+2*y)%5:options[Math.floor(Math.random()*options.length)];
+    const rune=options[Math.floor(Math.random()*options.length)];
     const type=cell==='b'?5:rune;
-    types[y][x]=type;
+    types[y][x]=colorOf(type);
     const stone=document.createElement('div');
     stone.className='rune';
     stone.style.backgroundImage=sprites[type];
@@ -206,22 +210,26 @@ function finishRound(){
 }
 function runLengths(board=grid){
   const hits=new Set();
+  // Animals join stones of their colour, but animals alone are not a match
+  // (level 16 starts with four bears side by side).
+  const add=group=>{if(group.some(p=>!isAnimal(p.type))) group.forEach(p=>hits.add(p))};
   for(const a of board){
-    if(!available(a) || a.type>=5) continue;
+    if(!available(a)) continue;
+    const color=colorOf(a.type);
     const pos=a.y*7+a.x;
     if(a.x<6 && a.y<6){
       const square=[a,board[pos+1],board[pos+7],board[pos+8]];
-      if(square.every(p=>available(p) && p.type===a.type)){
-        square.forEach(p=>hits.add(p));
+      if(square.every(p=>available(p) && colorOf(p.type)===color)){
+        add(square);
       }
     }
     for(const step of [1,7]){
       const line=[a];
-      for(let i=pos+step;available(board[i]) && board[i].type===a.type;i+=step){
+      for(let i=pos+step;available(board[i]) && colorOf(board[i].type)===color;i+=step){
         if(step===1 && board[i].y!==a.y) break;
         line.push(board[i]);
       }
-      if(line.length>=3) line.forEach(s=>hits.add(s));
+      if(line.length>=3) add(line);
     }
   }
   return [...hits];
@@ -553,7 +561,11 @@ async function clearHits(hits,matched=true){
     ? celebrateTarget(targets) : Promise.resolve();
   // Once the goal is full its stones are ordinary stones again and fall down.
   const flying=runes<config.target?targets:[];
-  await breakRow(hits,flying);
+  // An animal in the match is rescued: it counts for its own goal, not for the stones' goal.
+  await Promise.all([
+    breakRow(hits.filter(a=>!isAnimal(a.type)),flying),
+    ...hits.filter(a=>isAnimal(a.type)).map(rescue)
+  ]);
   runes=Math.min(config.target,runes+targets.length);
   if(!reduced) runeMeter.settle(flying.length);
   updatePanel();
@@ -704,8 +716,8 @@ async function shuffledBoard(round){
     }
   }
 }
-async function ensurePlayable(){
-  if(possible()){resetHint();return;}
+async function ensurePlayable(force=false){
+  if(!force && possible()){resetHint();return;}
   const round=grid;
   busy=true;
   drag=null;
@@ -1026,8 +1038,7 @@ function startRound(preview=false){
   document.getElementById('again').textContent='Restart';
   document.getElementById('result').textContent='Paused';
   updatePanel();
-  const previewShuffle=preview==='shuffle';
-  do {grid=[];dropStones(previewShuffle)} while(!previewShuffle && !possible());
+  do {grid=[];dropStones()} while(runLengths().length || !possible());
   const round=grid;
   const landing=Promise.allSettled(cells.getAnimations({subtree:true}).map(a=>a.finished)).then(()=>{
     if(grid!==round) return;
@@ -1065,7 +1076,7 @@ function startRound(preview=false){
         addEventListener('pointerdown',stop);
         addEventListener('keydown',stop);
       }
-      if(previewShuffle) advance().catch(handleCancel);
+      if(preview==='shuffle') ensurePlayable(true).catch(handleCancel);
       else resetHint();
     }
   });

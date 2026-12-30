@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const element = () => ({
   style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},
   animate(){return {finished:Promise.resolve(),cancel(){}}},
+  getBoundingClientRect:()=>({left:0,top:0,width:384,height:862}),
   getAnimations:()=>[],setAttribute(){},querySelector:element,cloneNode:element,
-  remove(){},append(){},replaceChildren(){},firstChild:{}
+  remove(){},before(){},append(){},replaceChildren(){},firstChild:{}
 });
 const items = {};
 const document = {
@@ -32,11 +33,22 @@ run(`(async()=>{
     startRound();
     await tick();
   }
-  // This pattern has no legal swaps, even when squares are allowed.
-  const deadBoard=()=>grid.forEach(p=>{
-    p.type=rows[p.y][p.x]==='b'?5:(p.x+2*p.y)%5;
-    paint(p);
-  });
+  // Search from a near-dead pattern for a board with no legal swaps around the bears.
+  const dead=(()=>{
+    const board=grid.map(p=>({x:p.x,y:p.y,type:rows[p.y][p.x]==='b'?5:(p.x+2*p.y)%5}));
+    const cost=()=>runLengths(board).length*3+[...validMoves(board)].length;
+    const stones=board.filter(a=>a.type!==5);
+    let best=cost();
+    for(let i=0;best && i<200000;i++){
+      const a=stones[Math.floor(Math.random()*stones.length)],old=a.type;
+      a.type=Math.floor(Math.random()*5);
+      const now=cost();
+      if(now<=best) best=now; else a.type=old;
+    }
+    assert.equal(best,0);
+    return board.map(a=>a.type);
+  })();
+  const deadBoard=()=>grid.forEach((p,i)=>{p.type=dead[i];paint(p)});
   const inventory=()=>grid.map(p=>p.type).sort().join();
   const bearSlots=()=>grid.filter(p=>p.type===5).map(p=>p.y*7+p.x);
   const counters=()=>[moves,lives,runes,collected,charges];
@@ -82,8 +94,8 @@ run(`(async()=>{
     assert.deepEqual(grid.map(a=>a.type),restarted);
     assert(canPlay());
   }
-  // Use bears as blockers to isolate a square and an overlapping row.
-  const clear=()=>grid.forEach(a=>a.type=5);
+  // Give every tile its own colour to isolate a square and an overlapping row.
+  const clear=()=>grid.forEach((a,i)=>a.type=10+i);
   clear();
   for(const i of [14,15,21,22]) grid[i].type=0;
   assert.equal(runLengths().length,4);
@@ -95,6 +107,36 @@ run(`(async()=>{
   clear();
   for(const i of [13,14,20,21]) grid[i].type=0;
   assert.equal(runLengths().length,0);
+
+  // A bear completes a line or square with red stones, and with no other colour.
+  for(let type=0;type<5;type++){
+    clear();
+    grid[21].type=grid[23].type=type; grid[22].type=5;
+    assert.equal(runLengths().length,type===3?3:0);
+    grid[23].type=99; grid[28].type=grid[29].type=type;
+    assert.equal(runLengths().length,type===3?4:0);
+  }
+  // Bears alone are not a match until a red stone joins them.
+  clear();
+  for(const i of [21,22,23]) grid[i].type=5;
+  assert.equal(runLengths().length,0);
+  grid[24].type=3;
+  assert.equal(runLengths().length,4);
+  // Swapping the bear into the line rescues it.
+  grid.forEach(a=>a.type=(a.x+2*a.y)%5);
+  for(const i of [21,22]) grid[i].type=3;
+  grid[23].type=0; grid[30].type=5;
+  assert.equal(runLengths().length,0);
+  const movesBefore=moves;
+  const saved=[collected,runes];
+  collected=runes=0;
+  const bearSwap=swap(grid[30],grid[23]);
+  assert.equal(moves,movesBefore-1);
+  await bearSwap;
+  assert.equal(collected,1);
+  assert(!grid.some(a=>a.type===5));
+  [collected,runes]=saved;
+  moves=movesBefore;
 
   // Construct two independent moves, one completing a square.
   const setup=()=>{
