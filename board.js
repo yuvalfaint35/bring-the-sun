@@ -153,21 +153,10 @@ function showCount(out,value){
   if(!reduced) out.animate([{scale:1.22,color:'#ffe089'},{scale:1,color:'white'}],260);
 }
 function updatePanel(){
-  const scores=Object.fromEntries(currentGoals().map(g=>[g.id,g.count+'/'+g.target]));
-  for(const [id,value] of Object.entries({moves,lives,...scores})){
-    if(id!=='runes') showCount(document.getElementById(id),String(value));
-  }
-  goalMeter.show();
-  for(const {bar:id,count,target} of currentGoals()){
-    if(id==='runeGoal') continue;
-    const ratio=count/target;
-    const bar=document.querySelector('#'+id+' i');
-    const old=parseFloat(bar.style.width)||0;
-    bar.style.width=ratio*100+'%';
-    if(ratio*100>old && !reduced){
-      bar.animate([{filter:'brightness(1)'},{filter:'brightness(2.4) drop-shadow(0 0 5px var(--glow))',offset:.55},{filter:'brightness(1)'}],640);
-    }
-  }
+  showCount(document.getElementById('moves'),String(moves));
+  showCount(document.getElementById('lives'),String(lives));
+  runeMeter.show();
+  bearMeter.show();
 }
 // Keep the original victory chord. Unlock audio during a real player gesture.
 let audioContext;
@@ -304,56 +293,44 @@ function fallFrames(distance){
     {transform:'none'}
   ];
 }
-function cracks(){
-  const cx=randomBetween(16,32),cy=randomBetween(16,32);
-  const rays=[];
-  for(let side=0;side<4;side++){
-    const stops=[3,randomBetween(17,32)];
-    if(Math.random()<.4) stops.push(randomBetween(35,42));
-    for(const t of stops){
-      const [x,y]=[[t,3],[46,t],[49-t,46],[3,49-t]][side];
-      const mx=(x+cx)/2+randomBetween(-2,2);
-      const my=(y+cy)/2+randomBetween(-2,2);
-      rays.push({x,y,mx,my});
-    }
-  }
-  return {cx,cy,rays};
+const fragments=reduced?null:createShatter({host:cells,width:384,height:862,cell:49});
+// Pieces of a goal tile fly into the goal's track. Each one that lands fills it a little,
+// so the count goes up with what the player sees, one tile at a time.
+function createMeter({goal,output,target,count}){
+  const box=document.getElementById(goal);
+  const bump=(el,frames,duration)=>{
+    if(el.bump?.playState==='running' && el.bump.currentTime<duration*.45) return;
+    el.bump?.cancel();
+    el.bump=el.animate(frames,{duration,easing:'ease-out'});
+  };
+  return {
+    arrived:0,
+    point(){
+      // Aim at the end of the filled part. Offsets are in scene units, so the window scale is irrelevant.
+      const track=box.querySelector('.track').getBoundingClientRect(), base=cells.getBoundingClientRect();
+      const scale=base.width/384, ratio=Math.min(1,(count()+this.arrived)/target);
+      return {x:(track.left-base.left+track.width*ratio)/scale,y:(track.top-base.top+track.height/2)/scale};
+    },
+    land(share){
+      this.arrived+=share;
+      this.show();
+      bump(box.querySelector('.goal-icon'),[{scale:1},{scale:1.2,filter:'brightness(1.5) drop-shadow(0 0 6px var(--glow))',offset:.35},{scale:1}],210);
+      bump(box.querySelector('.track'),[{scale:'1 1'},{scale:'1.12 2.1',filter:'brightness(1.6)',offset:.3},{scale:'1 1'}],230);
+    },
+    show(){
+      const total=Math.min(target,count()+this.arrived);
+      box.querySelector('.track i').style.width=total/target*100+'%';
+      showCount(document.getElementById(output),Math.floor(total+.001)+'/'+target);
+    },
+    // The tiles are all in: their count now belongs to the real score.
+    settle(tiles){this.arrived=Math.max(0,this.arrived-tiles)}
+  };
 }
-const fragments=reduced?null:createShatter({host:cells,width:384,height:862,cell:49,art:47});
-// Rocks of a goal stone fly into the goal's track. Each one that lands fills it a little,
-// so the count goes up with what the player sees, one stone at a time.
-const goalMeter={
-  arrived:0,
-  point(){
-    // Aim at the end of the filled part. Offsets are in scene units, so the window scale is irrelevant.
-    const track=document.querySelector('#runeGoal .track');
-    const box=track.getBoundingClientRect(), base=cells.getBoundingClientRect(), scale=base.width/384;
-    const ratio=Math.min(1,(runes+this.arrived)/config.target);
-    return {x:(box.left-base.left+box.width*ratio)/scale,y:(box.top-base.top+box.height/2)/scale};
-  },
-  land(share){
-    this.arrived+=share;
-    this.show();
-    const goal=document.getElementById('runeGoal');
-    const bump=(el,frames,duration)=>{
-      if(el.bump?.playState==='running' && el.bump.currentTime<duration*.45) return;
-      el.bump?.cancel();
-      el.bump=el.animate(frames,{duration,easing:'ease-out'});
-    };
-    bump(goal.querySelector('.goal-icon'),[{scale:1},{scale:1.2,filter:'brightness(1.5) drop-shadow(0 0 6px var(--glow))',offset:.35},{scale:1}],210);
-    bump(goal.querySelector('.track'),[{scale:'1 1'},{scale:'1.12 2.1',filter:'brightness(1.6)',offset:.3},{scale:'1 1'}],230);
-  },
-  show(){
-    const total=Math.min(config.target,runes+this.arrived);
-    document.querySelector('#runeGoal i').style.width=total/config.target*100+'%';
-    showCount(document.getElementById('runes'),Math.floor(total+.001)+'/'+config.target);
-  },
-  // The stones are all in: their count now belongs to the real score.
-  settle(count){this.arrived=Math.max(0,this.arrived-count)}
-};
+const runeMeter=createMeter({goal:'runeGoal',output:'runes',target:config.target,count:()=>runes});
+const bearMeter=createMeter({goal:'bearGoal',output:'bears',target:config.bears.length,count:()=>collected});
 async function shatter(a,goal){
   const {type,slot,stone}=a;
-  slot.style.setProperty('--neon',glows[type]);
+  slot.style.setProperty('--neon',glows[type] ?? '#ffc75b');
   // Build up a visible, increasingly violent shake before the stone fractures.
   await animate(stone,[
     {transform:'translate(0,0) rotate(0deg)',offset:0},
@@ -419,11 +396,8 @@ async function finishBurst(round){
     await new Promise(resolve=>setTimeout(resolve,delay));
     if(grid!==round || !ended) return;
     const color=palette[a.type] ?? '#ffc75b';
-    const {cx,cy,rays}=cracks();
     const crack=document.createElement('div');
     crack.style.cssText='position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:9px;box-shadow:inset 0 0 9px 2px '+color+',0 0 8px '+color;
-    const lines=rays.map(r=>'M'+cx+' '+cy+'L'+r.mx+' '+r.my+' '+r.x+' '+r.y).join('');
-    crack.innerHTML='<svg viewBox="0 0 49 49" width="49" height="49"><path d="'+lines+'" fill="none" stroke="white" stroke-width="1.4" style="filter:drop-shadow(0 0 3px '+color+')"/></svg>';
     a.slot.append(crack);
     const debris=[];
     try{
@@ -455,18 +429,10 @@ async function finishBurst(round){
         {transform:'scale(1.5)',opacity:.9,offset:.22},
         {transform:'scale(3.5)',opacity:0}
       ],300)];
-      for(const [i,r] of rays.entries()){
-        const next=rays[(i+1)%rays.length];
-        const shard=document.createElement('div');
-        shard.className='shard';
-        const face=a.stone.cloneNode();
-        face.classList.add('shard-face');
-        const points=[[cx,cy],[r.mx,r.my],[r.x,r.y],[next.x,next.y],[next.mx,next.my]];
-        face.style.clipPath='polygon('+points.map(([x,y])=>x+'px '+y+'px').join(',')+')';
-        shard.append(face);
+      for(const {el:shard,dx:side,dy:rise} of fragments.pieces(a.type)){
         a.slot.append(shard);
         debris.push(shard);
-        const angle=Math.atan2(r.y+next.y-2*cy,r.x+next.x-2*cx);
+        const angle=Math.atan2(rise,side)+randomBetween(-.3,.3);
         const dx=Math.cos(angle)*randomBetween(55,105);
         const dy=Math.sin(angle)*randomBetween(55,95)-randomBetween(25,60);
         const spin=randomBetween(-420,420);
@@ -495,7 +461,7 @@ async function finishBurst(round){
   }
 }
 function breakRow(hits,targets=[]){
-  return Promise.all(hits.map(a=>shatter(a,targets.includes(a)?goalMeter:null)));
+  return Promise.all(hits.map(a=>shatter(a,targets.includes(a)?runeMeter:null)));
 }
 function column(x){return grid.filter(a=>a.x===x).reverse()}
 // Reserve only the stones in this action. Other areas can resolve independently.
@@ -578,7 +544,7 @@ function celebrateTarget(targets){
     ],{duration:740,easing:'ease-out'});
     effects.push(flash.finished.catch(()=>{}).finally(()=>light.remove()));
   }
-  // The goal itself lights up later, when the rocks reach it (goalMeter).
+  // The goal itself lights up later, when the pieces reach it (runeMeter).
   return Promise.all(effects);
 }
 async function clearHits(hits,matched=true){
@@ -589,7 +555,7 @@ async function clearHits(hits,matched=true){
   const flying=runes<config.target?targets:[];
   await breakRow(hits,flying);
   runes=Math.min(config.target,runes+targets.length);
-  if(!reduced) goalMeter.settle(flying.length);
+  if(!reduced) runeMeter.settle(flying.length);
   updatePanel();
   await celebration;
 }
@@ -626,27 +592,9 @@ async function rescue(bear){
       {transform:'translate(-50%,-50%) scale(.3)',opacity:1},
       {transform:'translate(-50%,-50%) scale(1.3)',opacity:.9,offset:.22},
       {transform:'translate(-50%,-50%) scale(3.3)',opacity:0}
-    ],450).finally(()=>ring.remove());
-    const flight=bear.stone.cloneNode(true);
-    flight.setAttribute('aria-hidden','true');
-    flight.style.cssText+=';left:'+(startX-24.5)+'px;top:'+(startY-24.5)+'px;z-index:16;pointer-events:none;';
-    cells.append(flight);
-    bear.stone.style.visibility='hidden';
-    const frames=Array.from({length:19},(_,i)=>{
-      const t=i/18;
-      const travel=Math.max(0,(t-.18)/.82);
-      const eased=travel*travel*(3-2*travel);
-      const x=(endX-startX)*eased;
-      const y=(endY-startY)*eased-65*Math.sin(Math.PI*travel)-12*Math.sin(Math.PI*Math.min(1,t/.18));
-      return {transform:move(x,y)+' scale('+(1+.28*Math.sin(Math.PI*t)-.15*t)+') rotate('+(12*Math.sin(2*Math.PI*t))+'deg)',
-        filter:'brightness('+(1.1+.8*Math.sin(Math.PI*t))+') drop-shadow(0 0 6px '+color+')'};
-    });
-    try{
-      await Promise.all([ripple,animate(flight,frames,720)]);
-    }finally{
-      flight.remove();
-      bear.stone.style.visibility='';
-    }
+    ],450,350).finally(()=>ring.remove());
+    // The bear breaks like the other tiles and its pieces fill the bear meter.
+    await Promise.all([shatter(bear,bearMeter),ripple]);
     if(grid!==round) throw cancelled;
     const third=collected+1>=config.bears.length;
     const pulse=goal.animate([
@@ -670,6 +618,7 @@ async function rescue(bear){
   bear.stone.hidden=true;
   bear.type=null;
   collected++;
+  if(!reduced) bearMeter.settle(1);
   updatePanel();
 }
 function advance(){
@@ -1054,7 +1003,7 @@ function startRound(preview=false){
   if(!lives){lives=4;notifyMap('state')}
   moves=0;
   jobs=0;
-  runes=collected=goalMeter.arrived=0;
+  runes=collected=runeMeter.arrived=bearMeter.arrived=0;
   charges=startCharges;
   otherArmed=null;
   Object.values(otherButtons).forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.querySelector('span').textContent='1'});

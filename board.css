@@ -99,8 +99,7 @@
 .rune {z-index:1;pointer-events:none}
 .slot.selected:after,.slot.match:after {content:"";position:absolute;inset:2px;z-index:3;border-radius:11px;box-shadow:inset 0 0 9px 2px #fff6bb,0 0 7px gold}
 .shatter {position:absolute;inset:0;width:384px;height:862px;z-index:6;pointer-events:none}
-.shard {position:absolute;left:0;top:0;width:49px;height:49px;z-index:6;pointer-events:none;will-change:transform,filter}
-.shard-face {position:absolute;left:0;top:0;pointer-events:none}
+.shard {position:absolute;z-index:6;pointer-events:none;will-change:transform,filter}
 @font-face{font-family:NorseText;src:url(assets/Norse-Regular.otf)}
 /* Blend the HUD backing into the artwork without fading labels or counters. */
 header {position:absolute;top:18px;width:384px;height:148px;display:grid;grid-template-columns:150px 50px 50px 134px;
@@ -118,8 +117,8 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 .goal output {font:18px/24px NorseText}
 .track {width:38px;height:4px;margin:5px auto 6px;background:#081313;border-radius:4px}
 #runeGoal {--glow:#14fff1}
-/* Follows each arriving rock instead of easing over the whole match. */
-#runeGoal .track i {transition-duration:.16s}
+/* Follows each arriving piece instead of easing over the whole match. */
+.goal .track i {transition-duration:.16s}
 #result {font:36px Norse;color:white;text-align:center}
 #moves {height:67px;overflow:hidden}
 .move-reel {display:block;white-space:pre;line-height:67px}

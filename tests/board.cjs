@@ -21,7 +21,7 @@ const context=vm.createContext({
 const run=code=>vm.runInContext(code,context);
 run(fs.readFileSync('levels.js','utf8'));
 // Fragments are only drawing; the board waits for their clock, not for them.
-run('const shatterTimes={crack:0}; const createShatter=()=>({add:()=>()=>{}})');
+run('const shatterTimes={crack:0}; const createShatter=()=>({add:()=>()=>{},pieces:()=>[]})');
 run(fs.readFileSync('board.js','utf8'));
 run(`(async()=>{
   const tick=()=>new Promise(setImmediate);
