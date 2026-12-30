@@ -30,13 +30,13 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .card.stone.locked::before{filter:none}
 #starter.stone{background-image:url(assets/stone_panel_wide.png);border-width:18px 20px}
 /* painted stone buttons: green = buy, slate = secondary or locked, red = close */
-.dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
+.dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png?v=2) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
   filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:3px #10281e;paint-order:stroke fill}
-.dark[data-buy=starter]{background-image:url(assets/buttons/buy_starter.png);-webkit-text-stroke-width:4px}
+.dark[data-buy=starter]{background-image:url(assets/buttons/buy_starter.png?v=2);-webkit-text-stroke-width:4px}
 #dlgYes{background-image:url(assets/buttons/confirm.png)}
 #dlg .cancel{background-image:url(assets/buttons/cancel.png);-webkit-text-stroke-color:#1b242e}
 #backToLevel{background-image:url(assets/buttons/close.png)}
-.locked .dark{background-image:url(assets/buttons/buy_locked.png);filter:none;-webkit-text-stroke-color:#1b242e}
+.locked .dark{background-image:url(assets/buttons/buy_locked.png?v=2);filter:none;-webkit-text-stroke-color:#1b242e}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
 .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .dark:active,#dlg .cancel:active{transform:translateY(2px) scale(.97)}
@@ -54,14 +54,14 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .card .icon img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 .card .name{font-size:16px;line-height:1.05;min-height:17px}
 .card .amt{font-size:24px;line-height:1}
-.card .buy{margin-top:6px;width:100%;height:32px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:4px}
+.card .buy{margin-top:6px;width:100%;height:38px;font-size:23px;display:flex;align-items:center;justify-content:center;gap:4px}
 .bagmini{width:20px;height:20px;flex:none}
 .badge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:6px 6px 0;isolation:isolate;text-align:center;
   font-size:17px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .badge.on{opacity:1;transform:scale(1)}
 .locked{filter:grayscale(1) brightness(.62)}
 .card .icon img.zero{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.35));transition:filter .35s}
-.locked .buy{cursor:default;font-size:13px}
+.locked .buy{cursor:default;font-size:18px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
 
 /* modal */
@@ -72,7 +72,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #dlg h2{margin:2px 0 4px;font-size:26px;line-height:1.05}
 #dlg p{margin:0 0 14px;font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
 #dlg .row{display:flex;gap:10px}
-#dlg .row button{flex:1;height:46px;font-size:19px}
+#dlg .row button{flex:1;height:46px;font-size:25px}
 #dlg .row .dark{display:flex;align-items:center;justify-content:center;gap:5px}
 
 #toast{position:absolute;left:50%;top:138px;transform:translate(-50%,-10px);background:#172221;border:2px solid #fff;border-radius:14px;
@@ -105,7 +105,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   <!-- Yuval's river, dimmed so the cards read -->
   <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(10,12,10,.5)"></div>
 
-  <!-- HUD: the screen title and the coins (coins exactly as on the map, Yuval's HUD); no lives here -->
+  <!-- HUD: the screen title (small and faint, on the left) and the coins (coins exactly as on the map, Yuval's HUD); no lives here -->
   <div class="hud" style="position:absolute;left:0;right:0;top:0;height:150px">
     <style>
       .hud .pill{position:absolute;top:7px;width:84px;height:41px;background:url(assets/hud_pill.png) 0 0/100% 100% no-repeat}
@@ -116,7 +116,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
       <div class="pill" style="left:16px;width:96px;border-radius:20px 0 0 20px"><span id="coins" style="left:36px">1250</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:-1px;top:2px;width:55px;height:44px">
     </div>
-    <h1 style="position:absolute;left:0;right:0;top:27px;height:50px;margin:0;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
+    <h1 style="position:absolute;left:18px;top:27px;height:50px;margin:0;display:flex;align-items:center;font-size:32px;line-height:1;letter-spacing:1px;opacity:.3;text-shadow:0 2px 0 rgba(0,0,0,.6)">SHOP</h1>
   </div>
 
   <!-- X back to the level popup, only when the shop was opened from it -->
@@ -133,7 +133,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
           <div style="font-size:28px;line-height:1">STARTER PACK</div>
           <div class="small" style="margin-top:6px">1,000 coins + 3 of each booster</div>
         </div>
-        <button class="dark" data-buy="starter" style="width:132px;height:54px;font-size:26px">$4.99</button>
+        <button class="dark" data-buy="starter" style="width:164px;height:58px;font-size:36px">$4.99</button>
       </div>
     </div>
 
