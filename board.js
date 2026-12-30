@@ -942,10 +942,10 @@ function revealGoals(){
     const pose=(x,y,size,tilt)=>move(side*x,y)+' scale('+size+') rotate('+side*tilt+'deg)';
     const delay=index*105;
     animations.push(icon.animate([
-      {transform:pose(4,126,.24,14),opacity:0,easing:'ease-out'},
-      {transform:pose(30,89,1.85,4),opacity:1,filter:glow(9,1.24),offset:.21},
-      {transform:pose(27,94,1.64,0),filter:glow(5,1.03),offset:.34},
-      {transform:pose(27,90,1.76,0),filter:glow(10,1.38),offset:.53,easing:'ease-in-out'},
+      {transform:pose(4,126,.16,14),opacity:0,easing:'ease-out'},
+      {transform:pose(30,89,1.24,4),opacity:1,filter:glow(9,1.24),offset:.21},
+      {transform:pose(27,94,1.1,0),filter:glow(5,1.03),offset:.34},
+      {transform:pose(27,90,1.18,0),filter:glow(10,1.38),offset:.53,easing:'ease-in-out'},
       {transform:pose(-1,-4,.95,0),filter:glow(4,1.15),offset:.84},
       {transform:pose(0,2,1.08,0),offset:.92},
       {transform:'none',filter:'drop-shadow(0 2px 2px #29180866)'}
