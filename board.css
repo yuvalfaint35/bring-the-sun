@@ -63,19 +63,18 @@
 .rune {background:center/47px 47px no-repeat;filter:brightness(1.05)}
 #pause,#review {position:absolute;left:14px;bottom:22px;width:70px;height:70px;padding:0;border:none;background:transparent;cursor:pointer;touch-action:manipulation}
 #playfield.blurred #pause::after {visibility:hidden}
-#review {z-index:32;background:url(assets/icons/stone_back.png) center/auto 46px no-repeat;filter:drop-shadow(0 3px 0 #0006);animation:reveal .4s .38s both}
-#review:hover {filter:brightness(1.18) drop-shadow(0 3px 0 #0006)}
+#review {z-index:32;background:url(assets/icons/norse_back.svg) center/46px no-repeat;animation:reveal .4s .38s both}
+#review:hover {scale:1.08}
 #review:active {scale:.94}
-/* Cover the button printed on the board picture with the ground just above it; the stone icon sits on top. */
+/* Cover the button printed on the board picture with the ground just above it; the white icon sits on top. */
 #pause::before {content:"";position:absolute;inset:-10px;background:url(assets/game-board.png) -4px -685px;-webkit-mask:radial-gradient(closest-side,#000 86%,transparent);mask:radial-gradient(closest-side,#000 86%,transparent)}
 #pause::after {
   content:"";position:absolute;inset:0;
-  background:url(assets/icons/stone_pause.png) center/auto 46px no-repeat;
-  filter:drop-shadow(0 3px 0 #0006);
+  background:url(assets/icons/norse_pause.svg) center/46px no-repeat;
   transition:transform .18s,filter .18s;
 }
 @media (hover:hover) {
-  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.12) drop-shadow(0 3px 0 #0006)}
+  #pause:hover::after {transform:translateY(-4px) scale(1.08)}
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
 /* Center the pause controls over the full scene. */

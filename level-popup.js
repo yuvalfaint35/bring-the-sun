@@ -21,9 +21,10 @@
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+/* flat white, so it sits on the dark map just above the stone, not on the light stone */
+#lvPop .x{position:absolute;right:0;top:-48px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
-#lvPop .x img{width:36px;height:36px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#lvPop .x img{width:36px;height:36px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
 #lvPop .target{position:relative;height:108px;display:flex;align-items:center;justify-content:center;gap:44px}
 #lvPop .goal{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:28px;line-height:1}
@@ -72,7 +73,7 @@
     const pop = el(`
 <div id="lvPop" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="panel">
-    <button class="x" aria-label="Close"><img src="assets/icons/stone_close.png" alt=""></button>
+    <button class="x" aria-label="Close"><img src="assets/icons/norse_close.svg" alt=""></button>
     <h2 id="lvTitle">LEVEL ${level}</h2>
     <div class="lbl" style="text-align:center">TARGET</div>
     <div class="target">
