@@ -21,7 +21,8 @@
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:url(assets/buttons/close.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+#lvPop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+#lvPop .x .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x svg{width:16px;height:16px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
@@ -72,7 +73,7 @@
     const pop = el(`
 <div id="lvPop" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="panel">
-    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#FFF4DA" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
+    <button class="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2.4L14 13.6M14 2.2L2.2 13.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
     <h2 id="lvTitle">LEVEL ${level}</h2>
     <div class="lbl" style="text-align:center">TARGET</div>
     <div class="target">
@@ -107,6 +108,7 @@
     // Yuval's shaky line on everything that is a frame or a button
     pop.querySelectorAll('.badge').forEach((b) => roughen(b, { r: 12, amp: 1, sw: 2.2 }));
     roughen(pop.querySelector('.boosts'), { r: 14, amp: 1.2, sw: 2, fill: 'rgba(46,71,68,.12)', stroke: 'rgba(46,71,68,.35)' });
+    roughen(pop.querySelector('.x'), { r: 11, sw: 2.6, amp: 1.2 });
 
     const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 200); };
     pop.querySelector('.x').onclick = close;
