@@ -1,7 +1,8 @@
 // A stone breaks in four painted stages: whole, cracked, big chunks, small rocks.
 // Every fragment is a cut-out of the painting. All of them are drawn on one canvas,
 // because a single match throws several hundred fragments.
-const shatterTimes={crack:190};
+// A regular stone falls down. A stone that counts for a goal comes apart, and its chunks fly up into that goal's meter.
+const shatterTimes={crack:190,goal:1330};
 function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/shards/',version=1,pixels}){
   const canvas=document.createElement('canvas');
   canvas.className='shatter';
@@ -27,7 +28,7 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
   const unit=art/49; // speeds below are for the 49px board stone
   let frame=0;
 
-  function plan(type,x,y){
+  function plan(type,x,y,goal){
     const data=shardData[names[type]];
     const hit={x:random(.38,.62),y:random(.34,.58)};
     const chunks=data.chunks.map(piece=>{
@@ -49,6 +50,18 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
       return {piece,cx,cy,chunk,vx:Math.cos(angle)*push,vy:Math.sin(angle)*push-(chunk?0:random(30,110)),
         spin:random(-1,1)*Math.min(11,.75/size),wait:chunk?random(0,80):random(0,40)};
     });
+    let flyers=[];
+    if(goal){
+      // The big painted chunks fly whole, so they still read as stone; every third small rock trails behind.
+      // Each lets go at its own moment, so they stream into the meter instead of landing as one lump.
+      chunks.forEach(chunk=>Object.assign(chunk,{launch:random(130,360),share:1/chunks.length,end:.5}));
+      flyers=rocks.filter((rock,i)=>i%3===0);
+      for(const rock of flyers){
+        if(rock.chunk) rock.chunk.crumble=0;
+        Object.assign(rock,{launch:random(190,420),share:0,end:.6});
+      }
+      for(const piece of [...chunks,...flyers]) Object.assign(piece,{flight:random(490,620),bend:random(-46,46)});
+    }
     const puffs=Array.from({length:12},()=>{
       const angle=random(0,Math.PI*2);
       return {x:.5+Math.cos(angle)*random(.1,.42),y:.5+Math.sin(angle)*random(.1,.42),
@@ -57,11 +70,11 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
     });
     // The jagged front along which the cracks run out from the hit.
     const front=Array.from({length:22},(_,i)=>({angle:(i+random(-.35,.35))/22*Math.PI*2,reach:random(.62,1.15)}));
-    return {type,x,y,data,hit,chunks,rocks,puffs,front};
+    return {type,x,y,data,hit,chunks,rocks:goal?flyers:rocks,puffs,front,goal,sparks:[]};
   }
 
-  function drawPiece(sheet,piece,x,y,angle){
-    const w=piece[2]*art,h=piece[3]*art;
+  function drawPiece(sheet,piece,x,y,angle,size=1){
+    const w=piece[2]*art*size,h=piece[3]*art*size;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(angle);
@@ -69,9 +82,74 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
     ctx.restore();
   }
   // Where a chunk is t ms after the split: it opens a little, then falls.
-  function chunkAt(chunk,t){
+  function chunkAt(chunk,t,pull){
     const s=t/1000, fall=Math.max(0,t-chunk.drop)/1000;
-    return {x:chunk.vx*s*unit,y:(chunk.vy*s+gravity*fall*fall/2)*unit,angle:chunk.spin*s};
+    return {x:chunk.vx*s*unit,y:(chunk.vy*s+pull*fall*fall/2)*unit,angle:chunk.spin*s};
+  }
+  // Rocks on their way to a goal only sag before they are drawn up.
+  const pullOn=stone=>stone.goal?gravity*.35:gravity;
+  function chunkPlace(stone,chunk,t){
+    const p=chunkAt(chunk,t,pullOn(stone));
+    return {x:stone.x+chunk.cx*art+p.x,y:stone.y+chunk.cy*art+p.y,angle:p.angle};
+  }
+  function rockAt(stone,rock,t){
+    const {chunk}=rock, {x,y}=stone, pull=pullOn(stone);
+    if(chunk){
+      if(t<chunk.crumble) return null;
+      const p=chunkAt(chunk,t,pull);
+      const own=Math.max(0,t-chunk.crumble-rock.wait)/1000;
+      const rx=(rock.cx-chunk.cx)*art, ry=(rock.cy-chunk.cy)*art;
+      // Until it comes loose a rock turns together with its chunk.
+      const held=Math.min(t,chunk.crumble+rock.wait)/1000*chunk.spin;
+      const cos=Math.cos(held),sin=Math.sin(held);
+      return {x:x+chunk.cx*art+p.x+rx*cos-ry*sin+rock.vx*own*unit,
+        y:y+chunk.cy*art+p.y+rx*sin+ry*cos+rock.vy*own*unit,angle:held+rock.spin*own};
+    }
+    const s=Math.max(0,t-rock.wait)/1000;
+    if(!s) return null;
+    return {x:x+rock.cx*art+rock.vx*s*unit,y:y+rock.cy*art+(rock.vy*s+pull*s*s/2)*unit,angle:rock.spin*s};
+  }
+  function flyToGoal(stone,flyer,t){
+    if(flyer.landed) return;
+    const {goal}=stone;
+    flyer.from ??= (flyer.share?chunkPlace:rockAt)(stone,flyer,flyer.launch);
+    const {from}=flyer, end=goal.point();
+    const age=(t-flyer.launch)/flyer.flight;
+    if(age>=1){
+      flyer.landed=true;
+      if(flyer.share){
+        stone.sparks.push({x:end.x,y:end.y,start:t,size:random(11,15)});
+        goal.land(flyer.share);
+      }
+      return;
+    }
+    // Sags first, then is pulled in faster and faster.
+    const at=u=>{
+      const v=1-u, dx=end.x-from.x;
+      const b={x:from.x+flyer.bend,y:from.y+34}, c={x:end.x-dx*.12+flyer.bend*.5,y:end.y+110};
+      return {x:v*v*v*from.x+3*v*v*u*b.x+3*v*u*u*c.x+u*u*u*end.x,
+        y:v*v*v*from.y+3*v*v*u*b.y+3*v*u*u*c.y+u*u*u*end.y};
+    };
+    const u=age**1.55, p=at(u);
+    for(let i=3;i>0;i--){
+      const tail=at(Math.max(0,u-i*.028)), size=(flyer.share?20-i*3:10-i*2)*(1-.35*u);
+      ctx.globalAlpha=Math.min(1,age*3)*(.75-i*.17);
+      ctx.drawImage(dusts[stone.type],tail.x-size/2,tail.y-size/2,size,size);
+    }
+    ctx.globalAlpha=1;
+    drawPiece(sheets[stone.type],flyer.piece,p.x,p.y,from.angle+flyer.spin*age*(flyer.share?3:.6),1-(1-flyer.end)*u);
+  }
+  function drawSparks(stone,t){
+    ctx.globalCompositeOperation='lighter';
+    for(const spark of stone.sparks){
+      const age=(t-spark.start)/190;
+      if(age>=1) continue;
+      const size=spark.size*(.6+age);
+      ctx.globalAlpha=(1-age)*.6;
+      ctx.drawImage(dusts[stone.type],spark.x-size/2,spark.y-size/2,size,size);
+    }
+    ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
   }
   function drawStone(stone,time){
     const {x,y,data,hit}=stone, sheet=sheets[stone.type];
@@ -96,29 +174,17 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
     }else{
       const t=time-crack;
       for(const chunk of stone.chunks){
-        if(t>=chunk.crumble) continue;
-        const p=chunkAt(chunk,t);
-        drawPiece(sheet,chunk.piece,x+chunk.cx*art+p.x,y+chunk.cy*art+p.y,p.angle);
+        if(stone.goal && t>=chunk.launch){flyToGoal(stone,chunk,t);continue;}
+        if(!stone.goal && t>=chunk.crumble) continue;
+        const p=chunkPlace(stone,chunk,t);
+        drawPiece(sheet,chunk.piece,p.x,p.y,p.angle);
       }
       for(const rock of stone.rocks){
-        const {chunk}=rock;
-        if(chunk){
-          if(t<chunk.crumble) continue;
-          const p=chunkAt(chunk,t);
-          const own=Math.max(0,t-chunk.crumble-rock.wait)/1000;
-          const rx=(rock.cx-chunk.cx)*art, ry=(rock.cy-chunk.cy)*art;
-          // Until it comes loose a rock turns together with its chunk.
-          const held=Math.min(t,chunk.crumble+rock.wait)/1000*chunk.spin;
-          const cos=Math.cos(held),sin=Math.sin(held);
-          drawPiece(sheet,rock.piece,x+chunk.cx*art+p.x+rx*cos-ry*sin+rock.vx*own*unit,
-            y+chunk.cy*art+p.y+rx*sin+ry*cos+rock.vy*own*unit,held+rock.spin*own);
-        }else{
-          const s=Math.max(0,t-rock.wait)/1000;
-          if(!s) continue;
-          drawPiece(sheet,rock.piece,x+rock.cx*art+rock.vx*s*unit,
-            y+rock.cy*art+(rock.vy*s+gravity*s*s/2)*unit,rock.spin*s);
-        }
+        if(stone.goal && t>=rock.launch){flyToGoal(stone,rock,t);continue;}
+        const p=rockAt(stone,rock,t);
+        if(p) drawPiece(sheet,rock.piece,p.x,p.y,p.angle);
       }
+      drawSparks(stone,t);
       for(const puff of stone.puffs){
         const age=(t-puff.start)/puff.life;
         if(age<=0 || age>=1) continue;
@@ -150,9 +216,10 @@ function createShatter({host,width,height,cell,art,gravity=2300,folder='assets/s
   return {
     canvas,
     // time() gives the ms since the break began. The caller owns the clock, so pausing it freezes the fragments.
-    add(type,left,top,time){
+    // goal: {point() gives the meter's position in the scene, land(share) is called as each rock arrives}.
+    add(type,left,top,time,goal){
       const inset=(cell-art)/2;
-      const stone=plan(type,left+inset,top+inset);
+      const stone=plan(type,left+inset,top+inset,goal);
       stone.time=time;
       active.add(stone);
       if(!canvas.isConnected) host.append(canvas);

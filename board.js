@@ -147,16 +147,19 @@ extra.onclick=()=>{
   busy=false;
   return ensurePlayable().catch(handleCancel);
 };
+function showCount(out,value){
+  if(out.value===value) return;
+  out.value=value;
+  if(!reduced) out.animate([{scale:1.22,color:'#ffe089'},{scale:1,color:'white'}],260);
+}
 function updatePanel(){
   const scores=Object.fromEntries(currentGoals().map(g=>[g.id,g.count+'/'+g.target]));
   for(const [id,value] of Object.entries({moves,lives,...scores})){
-    const out=document.getElementById(id);
-    if(out.value!==String(value)){
-      out.value=String(value);
-      if(!reduced) out.animate([{scale:1.22,color:'#ffe089'},{scale:1,color:'white'}],260);
-    }
+    if(id!=='runes') showCount(document.getElementById(id),String(value));
   }
+  goalMeter.show();
   for(const {bar:id,count,target} of currentGoals()){
+    if(id==='runeGoal') continue;
     const ratio=count/target;
     const bar=document.querySelector('#'+id+' i');
     const old=parseFloat(bar.style.width)||0;
@@ -317,7 +320,38 @@ function cracks(){
   return {cx,cy,rays};
 }
 const fragments=reduced?null:createShatter({host:cells,width:384,height:862,cell:49,art:47});
-async function shatter(a){
+// Rocks of a goal stone fly into the goal's track. Each one that lands fills it a little,
+// so the count goes up with what the player sees, one stone at a time.
+const goalMeter={
+  arrived:0,
+  point(){
+    // Aim at the end of the filled part. Offsets are in scene units, so the window scale is irrelevant.
+    const track=document.querySelector('#runeGoal .track');
+    const box=track.getBoundingClientRect(), base=cells.getBoundingClientRect(), scale=base.width/384;
+    const ratio=Math.min(1,(runes+this.arrived)/config.target);
+    return {x:(box.left-base.left+box.width*ratio)/scale,y:(box.top-base.top+box.height/2)/scale};
+  },
+  land(share){
+    this.arrived+=share;
+    this.show();
+    const goal=document.getElementById('runeGoal');
+    const bump=(el,frames,duration)=>{
+      if(el.bump?.playState==='running' && el.bump.currentTime<duration*.45) return;
+      el.bump?.cancel();
+      el.bump=el.animate(frames,{duration,easing:'ease-out'});
+    };
+    bump(goal.querySelector('.goal-icon'),[{scale:1},{scale:1.2,filter:'brightness(1.5) drop-shadow(0 0 6px var(--glow))',offset:.35},{scale:1}],210);
+    bump(goal.querySelector('.track'),[{scale:'1 1'},{scale:'1.12 2.1',filter:'brightness(1.6)',offset:.3},{scale:'1 1'}],230);
+  },
+  show(){
+    const total=Math.min(config.target,runes+this.arrived);
+    document.querySelector('#runeGoal i').style.width=total/config.target*100+'%';
+    showCount(document.getElementById('runes'),Math.floor(total+.001)+'/'+config.target);
+  },
+  // The stones are all in: their count now belongs to the real score.
+  settle(count){this.arrived=Math.max(0,this.arrived-count)}
+};
+async function shatter(a,goal){
   const {type,slot,stone}=a;
   slot.style.setProperty('--neon',glows[type]);
   // Build up a visible, increasingly violent shake before the stone fractures.
@@ -338,8 +372,8 @@ async function shatter(a){
   // An empty animation is the clock: pause and restart already reach every animation on the board.
   // It ends when the last rock of this stone has fallen past the bottom of the scene.
   const fall=1000*Math.sqrt(2*(650-a.y*49)/2300);
-  const clock=slot.animate(null,{duration:shatterTimes.crack+200+fall});
-  const clear=fragments.add(type,slot.offsetLeft,slot.offsetTop,()=>clock.currentTime ?? 0);
+  const clock=slot.animate(null,{duration:goal?shatterTimes.goal:shatterTimes.crack+200+fall});
+  const clear=fragments.add(type,slot.offsetLeft,slot.offsetTop,()=>clock.currentTime ?? 0,goal);
   try{
     await settled(clock);
   }finally{
@@ -460,7 +494,9 @@ async function finishBurst(round){
     cells.classList.add('cleared');
   }
 }
-function breakRow(hits){return Promise.all(hits.map(shatter))}
+function breakRow(hits,targets=[]){
+  return Promise.all(hits.map(a=>shatter(a,targets.includes(a)?goalMeter:null)));
+}
 function column(x){return grid.filter(a=>a.x===x).reverse()}
 // Reserve only the stones in this action. Other areas can resolve independently.
 let jobs=0;
@@ -542,21 +578,18 @@ function celebrateTarget(targets){
     ],{duration:740,easing:'ease-out'});
     effects.push(flash.finished.catch(()=>{}).finally(()=>light.remove()));
   }
-  const goal=document.getElementById('runeGoal');
-  const pulse=goal.animate([
-    {filter:'brightness(1)',scale:1},
-    {filter:'brightness(2.3) drop-shadow(0 0 9px '+color+')',scale:1.25,offset:.3},
-    {filter:'brightness(1)',scale:1}
-  ],{duration:700,easing:'ease-out'});
-  effects.push(pulse.finished.catch(()=>{}));
+  // The goal itself lights up later, when the rocks reach it (goalMeter).
   return Promise.all(effects);
 }
 async function clearHits(hits,matched=true){
   const targets=hits.filter(a=>a.type===config.rune);
   const celebration=matched && hits.length>=3 && runes<config.target
     ? celebrateTarget(targets) : Promise.resolve();
-  await breakRow(hits);
+  // Once the goal is full its stones are ordinary stones again and fall down.
+  const flying=runes<config.target?targets:[];
+  await breakRow(hits,flying);
   runes=Math.min(config.target,runes+targets.length);
+  if(!reduced) goalMeter.settle(flying.length);
   updatePanel();
   await celebration;
 }
@@ -1021,7 +1054,7 @@ function startRound(preview=false){
   if(!lives){lives=4;notifyMap('state')}
   moves=0;
   jobs=0;
-  runes=collected=0;
+  runes=collected=goalMeter.arrived=0;
   charges=startCharges;
   otherArmed=null;
   Object.values(otherButtons).forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.querySelector('span').textContent='1'});

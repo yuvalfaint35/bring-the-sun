@@ -118,6 +118,8 @@ header .goal {transform:translateX(-8px);--glow:#fa3026}
 .goal output {font:18px/24px NorseText}
 .track {width:38px;height:4px;margin:5px auto 6px;background:#081313;border-radius:4px}
 #runeGoal {--glow:#14fff1}
+/* Follows each arriving rock instead of easing over the whole match. */
+#runeGoal .track i {transition-duration:.16s}
 #result {font:36px Norse;color:white;text-align:center}
 #moves {height:67px;overflow:hidden}
 .move-reel {display:block;white-space:pre;line-height:67px}
