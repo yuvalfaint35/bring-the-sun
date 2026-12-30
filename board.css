@@ -111,10 +111,10 @@ header::before {
 header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header output {display:block;font:49px/67px Norse}
-/* bar on top, then the icon, then the count */
+/* the icon, the bar right under it, then the count */
 header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:center;--glow:#fa3026}
-.goal output {font:22px/26px Norse}
-.track {order:-1;width:56px;height:5px;margin:0 0 7px;background:#34464a;border-radius:4px}
+.goal output {order:1;font:22px/26px Norse}
+.track {width:56px;height:5px;margin:7px 0 4px;background:#34464a;border-radius:4px}
 #runeGoal {--glow:#14fff1}
 /* Follows each arriving piece instead of easing over the whole match. */
 .goal .track i {transition-duration:.16s}
