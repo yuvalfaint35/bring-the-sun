@@ -42,17 +42,18 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #boosters{position:relative;isolation:isolate;gap:0;padding:16px 14px 18px;color:#1D302E;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 #boosters::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/stone_boosters.png) center/100% 100% no-repeat;filter:brightness(.8)}
 #boosters .card{padding:8px 13px 10px}
-#boosters .card:not(:nth-child(3n+1))::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(46,71,68,.35)}
+#boosters::after{content:"";position:absolute;inset:26px 22px 26px;z-index:-1;pointer-events:none;background:
+  linear-gradient(#2E4744,#2E4744) calc(33.333% - 3px) 0/.75px 100% no-repeat,linear-gradient(#2E4744,#2E4744) calc(66.667% + 3px) 0/.75px 100% no-repeat,linear-gradient(#2E4744,#2E4744) 0 50%/100% .75px no-repeat;opacity:.38}
 #boosters .card .badge{top:2px;right:6px}
 #starter.stone{background-image:url(assets/stone_panel_wide.png);border-width:18px 20px}
 /* painted stone buttons: green = buy, slate = secondary or locked, red = close */
-.dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png?v=2) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
+.dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png?v=3) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
   filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:3px #10281e;paint-order:stroke fill}
-.dark[data-buy=starter]{background-image:url(assets/buttons/buy_starter.png?v=2);-webkit-text-stroke-width:4px}
-#dlgYes{background-image:url(assets/buttons/confirm.png)}
-#dlg .cancel{background-image:url(assets/buttons/cancel.png);-webkit-text-stroke-color:#1b242e}
+.dark[data-buy=starter]{background-image:url(assets/buttons/buy_starter.png?v=3);-webkit-text-stroke-width:4px}
+#dlgYes{background-image:url(assets/buttons/confirm.png?v=2)}
+#dlg .cancel{background-image:url(assets/buttons/cancel.png?v=2);-webkit-text-stroke-color:#1b242e}
 #backToLevel{background-image:url(assets/buttons/close.png)}
-.locked .dark{background-image:url(assets/buttons/buy_locked.png?v=2);filter:none;-webkit-text-stroke-color:#1b242e}
+.locked .dark{background-image:url(assets/buttons/buy_locked.png?v=3);filter:none;-webkit-text-stroke-color:#1b242e}
 /* hand-drawn, shaky outline (Yuval's line) — drawn by roughen() */
 .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
 .dark:active,#dlg .cancel:active{transform:translateY(2px) scale(.97)}
@@ -103,14 +104,19 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 @keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 @keyframes glowCard{0%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 0 rgba(250,196,60,0))}35%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(250,196,60,1))}100%{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 0 0 rgba(250,196,60,0))}}
-@keyframes chestBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
-@keyframes shine{0%{transform:translateX(-30px) skewX(-18deg);opacity:0}10%{opacity:1}55%{transform:translateX(130px) skewX(-18deg);opacity:1}60%,100%{transform:translateX(130px) skewX(-18deg);opacity:0}}
+/* the chest: closed, a small rattle, the lid turns open (7 drawn frames), then it stays open and the coins inside twinkle */
+#chest{position:absolute;left:-1px;top:-14px;width:137px;height:166px;background:url(assets/chest_open.webp) 100% 0/700% 100% no-repeat;filter:drop-shadow(0 5px 0 rgba(0,0,0,.3));transform-origin:50% 90%;
+  animation:chestOpen 1.5s .35s step-end both,chestMove 1.5s .35s ease-in-out both}
+@keyframes chestOpen{0%{background-position:0 0}42%{background-position:16.667% 0}46%{background-position:33.333% 0}50%{background-position:50% 0}54%{background-position:66.667% 0}58%{background-position:83.333% 0}63%,100%{background-position:100% 0}}
+@keyframes chestMove{0%,8%,36%{transform:none}14%{transform:rotate(-2deg)}20%{transform:rotate(2deg)}26%{transform:rotate(-1.4deg)}31%{transform:rotate(1deg)}41%{transform:scale(1.03,.95)}58%{transform:scale(.98,1.04)}74%{transform:scale(1.01,.99)}100%{transform:none}}
+#chest i{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;background:#FFF6D2;opacity:0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:coinTwinkle 3.6s ease-in-out infinite both}
+@keyframes coinTwinkle{0%,22%,100%{opacity:0;transform:scale(.2)}9%{opacity:1;transform:scale(1)}14%{opacity:.9;transform:scale(.8)}}
 .bump{animation:bump .35s ease-out}
 @keyframes cardBump{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}}
 .card.bump,#starter.bump{animation:cardBump .4s ease-out}
 .shake{animation:shake .4s ease-out}
 .glow{animation:glowCard .9s ease-out}
-@media (prefers-reduced-motion:reduce){#chest,.shinebar{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#chest,#chest i{animation:none!important}}
 </style>
 <link rel="stylesheet" href="tab-transition.css?v=4">
 <style>
@@ -153,7 +159,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
   <div id="scroll">
     <!-- Starter pack -->
     <div id="starter" class="stone" style="position:relative;height:190px;margin-top:4px;overflow:visible">
-      <img id="chest" src="assets/chest_coins.png" alt="A Viking chest full of gold coins with a sun shard on top" style="position:absolute;left:-8px;top:-14px;width:150px;height:166px;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.3));animation:chestBob 3.2s ease-in-out infinite">
+      <div id="chest" role="img" aria-label="A Viking chest opens, full of twinkling gold coins"><i style="left:28.4%;top:34.0%;animation-delay:1.9s;scale:1"></i><i style="left:58.9%;top:34.0%;animation-delay:2.6s;scale:0.8"></i><i style="left:52.8%;top:41.8%;animation-delay:3.3s;scale:1.1"></i><i style="left:17.3%;top:38.8%;animation-delay:3.9s;scale:0.8"></i><i style="left:70.3%;top:44.9%;animation-delay:4.5s;scale:1"></i><i style="left:43.7%;top:29.2%;animation-delay:5.0s;scale:0.7"></i></div>
       <div style="position:absolute;left:156px;right:4px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center">
         <div>
           <div style="font-size:28px;line-height:1">STARTER PACK</div>
