@@ -66,16 +66,16 @@
 #review {z-index:32;background:url(assets/buttons/icon_back.svg) center/32px no-repeat,url(assets/buttons/round.png) center/60px no-repeat;filter:drop-shadow(0 3px 0 #0006);animation:reveal .4s .38s both}
 #review:hover {filter:brightness(1.18) drop-shadow(0 3px 0 #0006)}
 #review:active {scale:.94}
-/* Cover the button printed in the artwork; the painted one sits on top. */
+/* Cover the printed icon while its movable copy lifts away. */
 #pause::before {content:"";position:absolute;inset:3px;border-radius:50%;background:#070f10;box-shadow:0 0 5px 2px #071012}
 #pause::after {
   content:"";position:absolute;inset:0;
-  background:url(assets/buttons/icon_pause.svg) center/32px no-repeat,url(assets/buttons/round.png) center/60px no-repeat;
-  filter:drop-shadow(0 3px 0 #0006);
+  background:url(assets/game-board.png) -14px -770px;
+  clip-path:circle(33px at 35px 36px);
   transition:transform .18s,filter .18s;
 }
 @media (hover:hover) {
-  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22) drop-shadow(0 3px 0 #0006)}
+  #pause:hover::after {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
 }
 #pause:active::after {transform:scale(.93);transition-duration:.08s}
 /* Center the pause controls over the full scene. */
