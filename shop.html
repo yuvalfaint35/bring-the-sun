@@ -30,8 +30,6 @@ html,body{height:100%;margin:0;background:#0b0d0d;overflow:hidden}
 button{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
-/* parchment card: Yuval's victory board as a 9-slice */
-.parch{border-style:solid;border-width:16px;border-image:url(assets/parchment_blank.png) 46 fill / 16px stretch;color:#2E4744}
 /* carved sandstone panels (made in Flow): wide one for the Starter Pack, upright ones for the coin and booster cards */
 .stone{border:16px solid transparent;background:url(assets/stone_card_1.png) center/100% 100% no-repeat;background-origin:border-box;color:#2E4744;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 /* coin and booster cards: a slightly darker stone than the Starter Pack, so the pack leads.
@@ -84,10 +82,12 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 /* modal */
 #modal{position:absolute;inset:0;background:rgba(5,7,7,.7);display:none;align-items:center;justify-content:center;z-index:20}
 #modal.on{display:flex}
-#dlg{width:300px;padding:10px 10px 12px;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+/* the buy popup is cut from the same stone as the boosters panel */
+#dlg{width:316px;height:293px;padding:22px 26px 28px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#2E4744;
+  background:url(assets/stone_boosters.png) center/100% 100% no-repeat;filter:drop-shadow(0 5px 0 rgba(0,0,0,.4));animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
 #dlg .dimg{width:96px;height:96px;margin:0 auto 4px;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3))}
 #dlg h2{margin:2px 0 4px;font-size:26px;line-height:1.05}
-#dlg p{margin:0 0 14px;font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
+#dlg p{margin:-10px 0 0;font-family:Mukta,sans-serif;font-size:11px;line-height:1.35;font-weight:500;color:#3b4f4c}
 #dlg .row{display:flex;gap:10px}
 #dlg .row button{flex:1;height:46px;font-size:25px}
 #dlg .row .dark{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -181,7 +181,7 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 
   <!-- confirm -->
   <div id="modal" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-    <div id="dlg" class="parch">
+    <div id="dlg">
       <img class="dimg" id="dlgImg" src="" alt="">
       <h2 id="dlgTitle"></h2>
       <p id="dlgText"></p>
