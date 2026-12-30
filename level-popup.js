@@ -21,8 +21,7 @@
 #lvPop button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
-/* flat white, so it sits on the dark map just above the stone, not on the light stone */
-#lvPop .x{position:absolute;right:0;top:-48px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+#lvPop .x{position:absolute;left:22px;top:23px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
 #lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x img{width:36px;height:36px}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
