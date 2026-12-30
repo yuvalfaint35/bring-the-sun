@@ -102,7 +102,7 @@ function displayResult(visible,won=false){
   victoryFrame.hidden=!visible || !won;
   if(!visible) return;
   if(won){
-    victoryFrame.src='victory-embed.html?result='+level;
+    victoryFrame.src='victory-embed.html?v=2&result='+level;
   }else{
     const scores=document.getElementById('scores');
     scores.replaceChildren();

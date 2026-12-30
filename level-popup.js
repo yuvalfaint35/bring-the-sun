@@ -48,7 +48,7 @@
 #lvPop .badge{position:relative;min-width:34px;height:24px;padding:4px 6px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
 #lvPop .badge.plus{font-size:22px;padding-top:1px}
 #lvPop .play{display:block;flex:none;width:100%;height:62px;color:#FFF4DA;font-size:34px;letter-spacing:2px;overflow:visible;
-  background:url(assets/buttons/play.png?v=3) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:5px #10281e;paint-order:stroke fill;
+  background:url(assets/buttons/play.png?v=4) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:5px #10281e;paint-order:stroke fill;
   animation:lvBreath 1.6s ease-in-out .6s infinite;transition:transform .1s}
 #lvPop .play:active{animation:none;transform:translateY(3px) scale(.95)}
 #lvPop .spk{position:absolute;width:14px;height:14px;pointer-events:none;background:#FFE9A8;filter:drop-shadow(0 0 4px #FAC43C);
