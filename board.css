@@ -112,9 +112,10 @@ header::before {
 header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header output {display:block;font:49px/67px Norse}
-header .goal {margin-top:20px;--glow:#fa3026}
-.goal output {font:27px/30px Norse}
-.track {width:68px;height:7px;margin:4px auto 6px;background:#081313;border-radius:4px}
+/* bar on top, then the icon, then the count */
+header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:center;--glow:#fa3026}
+.goal output {font:22px/26px Norse}
+.track {order:-1;width:56px;height:5px;margin:0 0 7px;background:#34464a;border-radius:4px}
 #runeGoal {--glow:#14fff1}
 /* Follows each arriving piece instead of easing over the whole match. */
 .goal .track i {transition-duration:.16s}
@@ -130,7 +131,7 @@ header .goal {margin-top:20px;--glow:#fa3026}
   background:linear-gradient(var(--glow),#fff 47%,var(--glow) 80%);
   box-shadow:0 0 3px var(--glow),0 0 8px 1px var(--glow)}
 #bearGoal {--glow:#ff122c}
-.track i:after {content:"";position:absolute;right:0;top:0;width:min(100%,7px);height:7px;border-radius:50%;background:white;box-shadow:0 0 5px var(--glow)}
+.track i:after {content:"";position:absolute;right:0;top:0;width:min(100%,5px);height:5px;border-radius:50%;background:white;box-shadow:0 0 5px var(--glow)}
 #hammer {position:absolute;left:113px;top:774px;width:63px;height:65px;border:0;border-radius:50%;padding:0;cursor:pointer;background:transparent;touch-action:manipulation}
 #hammer:before {content:"";position:absolute;inset:0;background:url(assets/board/hammer.png) center/65px auto no-repeat;transition:transform .18s,filter .18s}
 #hammer span {position:absolute;right:0;top:0;width:24px;height:24px;line-height:24px;background:#0e0c0d;border:1px solid white;border-radius:45%;font:17px/24px Norse;color:white}
@@ -194,7 +195,7 @@ header .goal {margin-top:20px;--glow:#fa3026}
 
 .slot.bear .rune {background-size:40px auto}
 .goal-icon,.score i {content:"";display:block;margin:auto;background:url(assets/board/bear.png) center/contain no-repeat;filter:drop-shadow(0 2px 2px #29180866)}
-.goal-icon {width:64px;height:67px}
+.goal-icon {width:64px;height:67px;margin:0}
 .score i {width:62px;height:65px;margin-bottom:6px}
 .score.incomplete i {filter:grayscale(1) drop-shadow(0 2px 2px #29180866)}
 
