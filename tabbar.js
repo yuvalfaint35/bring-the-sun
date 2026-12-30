@@ -38,7 +38,6 @@
 .tabbar .tab[data-tab=journey].on img{translate:0 -21px}
 .tabbar .tab.on .tl{opacity:1}
 @media (prefers-reduced-motion:reduce){.tabbar *{animation:none!important;transition:none!important}}
-.tabbar .tab:not(.on):active img{transform:scale(.92)}
 .tabbar .tab:focus-visible{outline:2px solid #FAC43C;outline-offset:-3px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   function fill(nav) {
@@ -70,10 +69,9 @@
     }
     nav.querySelector('.tab.on')?.classList.remove('on');
     b.classList.add('on');
-    if(!reduced) b.classList.add('tab-pulse');
-    setTimeout(() => { location.href = t.href; }, reduced ? 0 : 140);
+    setTimeout(() => { location.href = t.href; }, reduced ? 0 : 200);
   });
-  addEventListener('pageshow',e=>{if(e.persisted){delete document.documentElement.dataset.slide;document.querySelectorAll('nav.tabbar').forEach(n=>{delete n.dataset.navigating;n.querySelectorAll('.tab-pulse').forEach(b=>b.classList.remove('tab-pulse'));});}});
+  addEventListener('pageshow',e=>{if(e.persisted){delete document.documentElement.dataset.slide;document.querySelectorAll('nav.tabbar').forEach(n=>{delete n.dataset.navigating;});}});
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
 })();

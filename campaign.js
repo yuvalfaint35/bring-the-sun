@@ -56,7 +56,7 @@ function playLevel(level,boosters=[]){
   const frame=document.createElement('iframe');
   frame.title='Level '+level;
   frame.id='round';
-  frame.src='board.html?v=release-1230b&level='+level+'&lives='+progress.lives+'&boosters='+boosters.join(',');
+  frame.src='board.html?v=press-1&level='+level+'&lives='+progress.lives+'&boosters='+boosters.join(',');
   active={frame,level};
   stage.inert=true;
   document.body.append(frame);

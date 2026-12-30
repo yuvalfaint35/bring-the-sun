@@ -102,7 +102,7 @@ function displayResult(visible,won=false){
   victoryFrame.hidden=!visible || !won;
   if(!visible) return;
   if(won){
-    victoryFrame.src='victory-embed.html?v=2&result='+level;
+    victoryFrame.src='victory-embed.html?v=3&result='+level;
   }else{
     const scores=document.getElementById('scores');
     scores.replaceChildren();
@@ -758,6 +758,13 @@ for(const [id,left] of [['spear',190],['chain',261]]){
     Object.entries(otherButtons).forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===next)));
     cells.classList.toggle('aiming',!!next);resetHint();
   };
+}
+// The artwork has a booster printed under each button: lay clean ground over it, so nothing shows when a button is pressed in.
+for(const b of [document.getElementById('hammer'),...Object.values(otherButtons)]){
+  const patch=document.createElement('div'), x=b.offsetLeft-9, y=b.offsetTop-9;
+  patch.className='ground';patch.setAttribute('aria-hidden','true');
+  patch.style.cssText=`left:${x}px;top:${y}px;width:${b.offsetWidth+18}px;height:${b.offsetHeight+18}px;background-position:${-x}px ${-(y-80)}px`;
+  b.before(patch);
 }
 let charges=startCharges, armed=false;
 const mallet=document.createElement('div');

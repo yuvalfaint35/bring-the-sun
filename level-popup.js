@@ -22,7 +22,6 @@
 #lvPop .rb{position:absolute;left:-4px;top:-4px;z-index:-1;overflow:visible;pointer-events:none}
 #lvPop h2{margin:10px 0 18px;text-align:center;font-size:38px;line-height:1;letter-spacing:1px}
 #lvPop .x{position:absolute;right:22px;top:23px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
-#lvPop .x:active{transform:translateY(2px) scale(.95)}
 #lvPop .x img{width:36px;height:36px;filter:drop-shadow(0 3px 2px rgba(50,28,10,.6))}
 #lvPop .lbl{font-size:17px;margin:4px 2px 5px;letter-spacing:.5px}
 #lvPop .target{position:relative;height:108px;display:flex;align-items:center;justify-content:center;gap:44px}
@@ -42,21 +41,16 @@
 #lvPop .bst.zero .ring img{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 #lvPop .bst.on .ring{transform:translateY(-3px) scale(1.08)}
 #lvPop .bst.on .ring img{filter:drop-shadow(0 5px 3px rgba(0,0,0,.3)) drop-shadow(0 0 7px rgba(250,196,60,.85))}
-#lvPop .bst:active .ring{transform:scale(.93)}
 #lvPop .bst:not(.on):not(.zero) .ring img{filter:brightness(.88) drop-shadow(0 3px 0 rgba(0,0,0,.3))}
 #lvPop .badge{position:relative;min-width:34px;height:24px;padding:4px 6px 0;box-sizing:border-box;text-align:center;font-size:16px;line-height:1;color:#fff;isolation:isolate}
 #lvPop .badge.plus{font-size:22px;padding-top:1px}
 #lvPop .play{display:block;flex:none;width:100%;height:62px;color:#FFF4DA;font-size:34px;letter-spacing:2px;overflow:visible;
   background:url(assets/buttons/play.png?v=4) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));-webkit-text-stroke:5px #10281e;paint-order:stroke fill;
   animation:lvBreath 1.6s ease-in-out .6s infinite;transition:transform .1s}
-#lvPop .play:active{animation:none;transform:translateY(3px) scale(.95)}
-#lvPop .spk{position:absolute;width:14px;height:14px;pointer-events:none;background:#FFE9A8;filter:drop-shadow(0 0 4px #FAC43C);
-  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 @keyframes lvFade{from{opacity:0}to{opacity:1}}
 @keyframes lvIn{0%{transform:translateY(60px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 @keyframes lvBounce{0%{transform:scale(0)}100%{transform:scale(1)}}
 @keyframes lvBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes lvPress{0%{transform:scale(1)}35%{transform:scale(.9,.86)}70%{transform:scale(1.1,1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#lvPop *,#lvPop{animation:none!important}}`;
   document.head.append(css);
 
@@ -98,7 +92,6 @@
         const badge = btn.querySelector('.badge');
         badge.lastChild.textContent = left();
         badge.animate([{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-        btn.querySelector('.ring').animate([{ scale: 1 }, { scale: 1.15 }, { scale: 1 }], 260);
       };
       box.append(btn);
     });
@@ -115,16 +108,6 @@
     const play = pop.querySelector('.play');
     play.onclick = () => {
       if (play.disabled) return; play.disabled = true;
-      play.style.animation = 'lvPress .32s ease-out';
-      // a burst of sun sparks from the button
-      const r = play.getBoundingClientRect(), p = pop.getBoundingClientRect(), s = p.width / pop.offsetWidth;
-      const cx = (r.left + r.width / 2 - p.left) / s, cy = (r.top + r.height / 2 - p.top) / s;
-      for (let i = 0; i < 14; i++) {
-        const k = document.createElement('i'); k.className = 'spk'; k.style.left = cx - 7 + 'px'; k.style.top = cy - 7 + 'px'; pop.append(k);
-        const a = (i / 14) * Math.PI * 2, d = 70 + Math.random() * 70;
-        k.animate([{ transform: 'translate(0,0) scale(1.3)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d * 1.6}px,${Math.sin(a) * d}px) scale(.2) rotate(180deg)`, opacity: 0 }],
-          { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
-      }
       const chosen = [...picked].filter((id) => owned[id]);
       chosen.forEach((id) => owned[id]--); BoosterStore.set(owned);   // chosen boosters go into the round
       setTimeout(() => { pop.remove(); onPlay(chosen); }, 420);

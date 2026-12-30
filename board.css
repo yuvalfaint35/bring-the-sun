@@ -65,7 +65,6 @@
 #playfield.blurred #pause::after {visibility:hidden}
 #review {z-index:32;background:url(assets/icons/norse_back.svg) center/46px no-repeat;animation:reveal .4s .38s both}
 #review:hover {scale:1.08}
-#review:active {scale:.94}
 /* Cover the button printed on the board picture with the ground just above it; the white icon sits on top. */
 #pause::before {content:"";position:absolute;inset:-10px;background:url(assets/game-board.png) -4px -685px;-webkit-mask:radial-gradient(closest-side,#000 86%,transparent);mask:radial-gradient(closest-side,#000 86%,transparent)}
 #pause::after {
@@ -76,7 +75,6 @@
 @media (hover:hover) {
   #pause:hover::after {transform:translateY(-4px) scale(1.08)}
 }
-#pause:active::after {transform:scale(.93);transition-duration:.08s}
 /* Center the pause controls over the full scene. */
 #menu:not([hidden]) {
   position:absolute;inset:0;display:grid;place-content:center;gap:14px;
@@ -90,7 +88,6 @@
 }
 #menu .rb {position:absolute;left:-4px;top:-4px;z-index:-1;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 0 #0006)}
 #menu button:hover {filter:brightness(1.28);transform:translateY(-2px)}
-#menu button:active {transform:translateY(2px) scale(.97)}
 #menu button:focus-visible {outline:2px solid #fac43c;outline-offset:5px}
 #menu,#pause {z-index:20}
 @font-face{font-family:Norse;src:url(assets/Norse-Bold.otf)}
@@ -135,7 +132,6 @@ header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:cen
 #hammer:before {content:"";position:absolute;inset:0;background:url(assets/board/hammer.png) center/65px auto no-repeat;transition:transform .18s,filter .18s}
 #hammer span {position:absolute;right:0;top:0;width:24px;height:24px;line-height:24px;background:#0e0c0d;border:1px solid white;border-radius:45%;font:17px/24px Norse;color:white}
 #hammer:not(:disabled):hover:before,#hammer[aria-pressed=true]:before {transform:translateY(-4px) scale(1.08);filter:brightness(1.22)}
-#hammer:active:before {transform:scale(.93)}
 #hammer[aria-pressed=true] {box-shadow:0 0 6px #fff4af,0 0 18px #ffad19}
 #hammer:disabled {cursor:default;filter:grayscale(1) brightness(.65)}
 .aiming .slot:not(.bear) {cursor:crosshair}
@@ -143,7 +139,7 @@ header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:cen
 .aiming .bear {cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   .slot.match:after {animation:none}
-  .track i,#hammer:before,#pause::after,#pause:active::after {transition:none}
+  .track i,#hammer:before,#pause::after {transition:none}
 }
 #playfield {transition:filter .32s ease,transform .32s ease}
 #playfield.blurred {filter:blur(3.3px) brightness(.77);transform:scale(1.018)}
@@ -158,7 +154,6 @@ header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:cen
 #outcome button {position:absolute;cursor:pointer;background:transparent;border:0;border-radius:10px}
 #outcome button {isolation:isolate;transition:transform .12s,filter .12s}
 #outcome button:enabled:hover {filter:brightness(1.12) drop-shadow(0 3px 0 #0005)}
-#outcome button:active {transform:translateY(2px) scale(.97)}
 /* Two full-width buttons, one under the other: icon, big label, amount. */
 #outcome #extra,#outcome #retry {left:66px;width:250px;height:54px;padding:0;display:flex;align-items:center;justify-content:center;gap:10px}
 #outcome #extra {top:510px}
@@ -239,3 +234,6 @@ header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:cen
 .picked-booster {border:0;border-radius:50%;padding:0;background-color:transparent;cursor:pointer;pointer-events:auto}
 .picked-booster[aria-pressed=true] {box-shadow:0 0 8px 3px #ffcf59;filter:brightness(1.3)}
 .picked-booster:disabled {filter:grayscale(1);opacity:.65;cursor:default}
+
+/* clean ground under a booster button, taken from just above it */
+.ground {position:absolute;pointer-events:none;background:url(assets/game-board.png) no-repeat;-webkit-mask:radial-gradient(closest-side,#000 84%,transparent),radial-gradient(circle 24px at calc(100% - 22px) 22px,#000 75%,transparent);mask:radial-gradient(closest-side,#000 84%,transparent),radial-gradient(circle 24px at calc(100% - 22px) 22px,#000 75%,transparent)}
