@@ -59,8 +59,8 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
           <div aria-hidden="true" class="ripple" style="position: absolute; left: -8%; right: -8%; bottom: -12%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0)); animation-delay: {{n.delay}}s"></div>
           <button class="btn-reset" disabled="{{n.locked}}" onClick="{{n.pick}}" aria-label="{{n.aria}}" style="position: absolute; inset: 0">
             <!-- Shield: Yuval's illustrated shields, used as-is -->
-            <img src="{{n.img}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; filter: {{n.filter}}; opacity: {{n.opacity}}">
-            <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: {{n.fs}}px; color: #FFF6E0; -webkit-text-stroke: 4.5px #1B1410; paint-order: stroke fill; opacity: {{n.numOpacity}}">{{n.n}}</span>
+            <img src="{{n.img}}" alt="" style="position: absolute; left: {{n.inset}}%; top: {{n.inset}}%; width: calc(100% - 2 * {{n.inset}}%); height: calc(100% - 2 * {{n.inset}}%); filter: {{n.filter}}; opacity: {{n.opacity}}">
+            <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: {{n.fs}}px; color: #FFF6E0; -webkit-text-stroke: 6px #1B1410; paint-order: stroke fill; opacity: {{n.numOpacity}}">{{n.n}}</span>
             <!-- Result: painted arrows stuck in the shield (1 = poor, 2 = average, 3 = excellent) -->
             <sc-if value="{{n.arrowL}}" hint-placeholder-val="{{ false }}">
               <span aria-hidden="true" style="position: absolute; left: 28.5%; top: 21.5%; width: 3%; height: 3%; border-radius: 50%; background: rgba(30,18,11,0.75)"></span>
@@ -86,8 +86,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
     </div>
   </div>
 
-  <!-- Edge darkness: soft black gradients top and bottom (eased, no hard edge) -->
-  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0.9) 0%, rgba(5,7,7,0.7) 35%, rgba(5,7,7,0.3) 70%, rgba(5,7,7,0) 100%)"></div>
+  <!-- Edge darkness: soft black gradient at the bottom only (eased, no hard edge) -->
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,7,0) 0%, rgba(5,7,7,0.2) 12%, rgba(5,7,7,0.6) 28%, rgba(5,7,7,0.9) 42%, rgba(5,7,7,1) 55%, rgba(5,7,7,1) 100%)"></div>
 
   <!-- HUD (Yuval's design): heart + lives left, sun stone in the middle with the count, coin + coins right -->
@@ -105,7 +104,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
       <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">1250</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:267px;top:29px;width:55px;height:44px">
     </div>
-    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))">
+    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px">
     <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">{{sunCount}}</span>
   </div>
 
@@ -120,7 +119,7 @@ class Component extends DCLogic {
     const YELLOW = 'assets/stone_yellow.png';
     const GREY = 'assets/stone-grey.png';
     const SHIELDS = ['assets/shield_1.png','assets/shield_2.png','assets/shield_3.png','assets/shield_4.png','assets/shield_5.png','assets/shield_6.png','assets/shield_7.png'];
-    const pts = [[160,1901],[224,1795],[208,1674],[178,1553],[155,1432],[105,1318],[90,1202],[164,1103],[161,982],[132,862],[142,738],[167,617],[180,494],[157,373],[105,260],[140,145]];
+    const pts = [[160,1901],[224,1795],[208,1674],[178,1553],[155,1432],[105,1318],[90,1202],[164,1103],[161,982],[132,862],[142,738],[167,617],[180,494],[157,373],[105,260],[134,152]];
     const level = Math.max(1, Math.min(16, Math.round(Number(this.props.level ?? 8))));
     const sel = (this.state && this.state.sel && this.state.sel <= level) ? this.state.sel : level;
     const curY = pts[level - 1][1];
@@ -129,7 +128,7 @@ class Component extends DCLogic {
       const cur = n === level;          // the level the player is up to
       const locked = n > level;
       const picked = n === sel;         // the level the player tapped: bigger + blue ring
-      const size = picked ? 82 : 60;
+      const size = 70;                                     // every level stone is the same size, the selected one too
       // Sample results for completed levels (arrows: 1 poor, 2 average, 3 excellent)
       const score = locked || cur ? 0 : [3, 2, 3, 1, 3, 2, 3, 3, 2, 1, 3, 2, 3, 3, 2][i];
       let filter = locked ? 'grayscale(1) brightness(0.72) drop-shadow(0 4px 0 rgba(0,0,0,0.5))' : 'drop-shadow(0 4px 0 rgba(0,0,0,0.5))';
@@ -139,7 +138,8 @@ class Component extends DCLogic {
         left: pt[0] - size / 2, top: pt[1] - size / 2,
         delay: ((i * 0.53) % 3.2).toFixed(2),
         img: SHIELDS[i % 7],
-        fs: picked ? 33 : 24,
+        fs: 38,
+        inset: i % 7 === 1 ? -6.5 : 0,  // shield_2.png has an empty margin around it; this brings it to the size of the others
         arrowC: score === 1 || score === 3,
         arrowL: score >= 2,
         arrowR: score >= 2,
