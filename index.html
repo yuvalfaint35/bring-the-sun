@@ -121,7 +121,7 @@ html,body{height:100%;background:#0b0d0d;overflow:hidden}
       <div class="pill" style="left:284px;width:96px;border-radius:20px 0 0 20px"><span style="left:36px">{{coins}}</span></div>
       <img class="ico" src="assets/hud_coin.png?v=2" alt="" style="left:267px;top:29px;width:55px;height:44px">
     </div>
-    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px">
+    <img role="img" aria-label="{{sunText}}" src="assets/hud_stone.png?v=6" alt="{{sunText}}" style="position:absolute;left:146px;top:10px;width:98px;height:104px;filter:drop-shadow(0 0 1.5px #FFE7A8) drop-shadow(0 0 6px rgba(255,196,84,.85)) drop-shadow(0 0 16px rgba(255,150,40,.7))">
     <span aria-hidden="true" style="position:absolute;left:145px;top:118px;width:100px;text-align:center;font-size:24px;line-height:1;color:#ECE5D5;text-shadow:0 3px 5px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.3)">{{sunCount}}</span>
   </div>
 
@@ -164,7 +164,7 @@ class Component extends DCLogic {
         aria: 'Level ' + n + (locked ? ' (locked)' : cur ? ' (current)' : ' (completed, ' + score + ' of 3 arrows)') + (picked ? ', selected' : '')
       };
     });
-    const scrollTarget = Math.max(0, Math.min(2268 - 844, curY * 1.08 - 844 * 0.49));
+    const scrollTarget = Math.max(0, Math.min(2268 - 844, curY * 1.08 - 844 * 0.52));
     return {
       nodes, lives:progress.lives, coins:(()=>{try{return Number(localStorage.getItem("sun-coins")??1250).toLocaleString("en-US")}catch{return "1250"}})(),
       scrollRef: (el) => {
