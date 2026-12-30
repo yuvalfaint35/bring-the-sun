@@ -109,7 +109,7 @@ header>div {position:relative;z-index:1}
 header>div {margin-top:27px}
 header output {display:block;font:49px/67px Norse}
 /* the icon, the bar right under it, then the count */
-header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:center;--glow:#fa3026}
+header .goal {margin-top:32px;display:flex;flex-direction:column;align-items:center;--glow:#fa3026}
 .goal output {order:1;font:22px/26px Norse}
 .track {width:56px;height:5px;margin:7px 0 4px;background:#34464a;border-radius:4px}
 #runeGoal {--glow:#14fff1}
@@ -207,6 +207,8 @@ header .goal {margin-top:20px;display:flex;flex-direction:column;align-items:cen
 
 #hud.dealing .goal {visibility:hidden}
 .goal-icon {transform-origin:center}
+/* The rune art has empty edges: fill the box so both icons start and end on the same lines as each other and as the labels beside them. */
+#runeGoal .goal-icon {width:72px;background-size:71px;background-position:center -2.9px}
 
 /* boosters chosen before the level cover the grey ones printed in the artwork */
 .picked-booster {position:absolute;top:780px;width:58px;height:58px;background:center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 3px 2px #0008)}
