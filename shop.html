@@ -38,8 +38,12 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
    Only the stone is darkened (it sits on its own layer), not the art or the text */
 .card.stone{background:none;isolation:isolate;color:#1D302E}
 .card.stone::before{content:"";position:absolute;inset:-16px;z-index:-1;background:url(assets/stone_card_1.png) center/100% 100% no-repeat;filter:brightness(.8)}
-.card.stone.alt::before{background-image:url(assets/stone_card_2.png)}
-.card.stone.locked::before{filter:none}
+/* all the boosters sit together on one stone; thin straight lines split them, like in the level popup */
+#boosters{position:relative;isolation:isolate;gap:0;padding:16px 14px 18px;color:#1D302E;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+#boosters::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/stone_boosters.png) center/100% 100% no-repeat;filter:brightness(.8)}
+#boosters .card{padding:8px 13px 10px}
+#boosters .card:not(:nth-child(3n+1))::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(46,71,68,.35)}
+#boosters .card .badge{top:2px;right:6px}
 #starter.stone{background-image:url(assets/stone_panel_wide.png);border-width:18px 20px}
 /* painted stone buttons: green = buy, slate = secondary or locked, red = close */
 .dark,#dlg .cancel{position:relative;background:url(assets/buttons/buy.png?v=2) center/100% 100% no-repeat;border:0;padding:0;color:#FFF4DA;font-weight:700;line-height:1;transition:transform .12s;
@@ -71,7 +75,8 @@ button:focus-visible{outline:2px solid #FAC43C;outline-offset:3px}
 .badge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:6px 6px 0;isolation:isolate;text-align:center;
   font-size:17px;line-height:1;color:#fff;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .badge.on{opacity:1;transform:scale(1)}
-.locked{filter:grayscale(1) brightness(.62)}
+.locked .icon,.locked .buy{filter:grayscale(1) brightness(.72)}
+.locked .name{opacity:.78}
 .card .icon img.zero{filter:grayscale(1) brightness(1.05) drop-shadow(0 3px 0 rgba(0,0,0,.35));transition:filter .35s}
 .locked .buy{cursor:default;font-size:18px}
 .lock{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px}
@@ -222,7 +227,7 @@ $('coinPacks').innerHTML = COIN_PACKS.map((p) =>
 
 const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#1d2222" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="11" width="15" height="10" rx="2" fill="#1d2222"/><circle cx="12" cy="16" r="1.6" fill="#9aa"/></svg>';
 $('boosters').innerHTML = BOOSTERS.map((b) =>
-  '<div class="card stone alt' + (b.locked ? ' locked' : '') + '" id="card-' + b.id + '"><span class="icon"><img' + (b.locked ? '' : ' class="zero" id="icon-' + b.id + '"') + ' src="' + b.img + '" alt="">' + (b.locked ? LOCK : '') + '</span>' +
+  '<div class="card' + (b.locked ? ' locked' : '') + '" id="card-' + b.id + '"><span class="icon"><img' + (b.locked ? '' : ' class="zero" id="icon-' + b.id + '"') + ' src="' + b.img + '" alt="">' + (b.locked ? LOCK : '') + '</span>' +
   '<span class="name">' + b.name + '</span>' +
   (b.locked
     ? '<button class="dark buy" disabled aria-label="Locked until level ' + b.locked + '">LEVEL ' + b.locked + '</button>'
